@@ -6,9 +6,11 @@ namespace App\Providers;
 use App\Models\Guideline;
 use App\Models\Recipe;
 use App\Models\UserFood;
+use App\Models\Weight;
 use App\Policies\GuidelinePolicy;
 use App\Policies\RecipePolicy;
 use App\Policies\UserFoodPolicy;
+use App\Policies\WeightPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -22,6 +24,7 @@ class AuthServiceProvider extends ServiceProvider
         Guideline::class => GuidelinePolicy::class,
         Recipe::class => RecipePolicy::class,
         UserFood::class => UserFoodPolicy::class,
+        Weight::class => WeightPolicy::class,
     ];
 
     /**

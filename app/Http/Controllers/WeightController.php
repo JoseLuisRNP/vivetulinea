@@ -40,6 +40,8 @@ class WeightController extends Controller
 
     public function destroy(Weight $weight)
     {
+        $this->authorize('delete', $weight);
+
         $weight->delete();
 
         return redirect()->back();
@@ -47,6 +49,8 @@ class WeightController extends Controller
 
     public function update(StoreWeightRequest $request, Weight $weight)
     {
+        $this->authorize('update', $weight);
+
         $validated = $request->validated();
 
         $weight->update([
