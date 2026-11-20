@@ -11,18 +11,13 @@ import * as Sentry from '@sentry/vue';
 import VCalendar from 'v-calendar';
 import 'v-calendar/style.css';
 import { rememberTimezone } from './helpers';
+import type { PageProps } from './types';
 
 rememberTimezone();
 
 // Import the CSS or use your own!
 import 'vue-toastification/dist/index.css';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-
-if (import.meta.env.PROD) {
-  Sentry.init({
-    dsn: import.meta.env.VITE_SENTRY_DSN_PUBLIC,
-  });
-}
 
 createInertiaApp({
   title: (title) => `${title} - ${appName}`,
@@ -32,12 +27,26 @@ createInertiaApp({
       import.meta.glob<DefineComponent>('./Pages/**/*.vue')
     ),
   setup({ el, App, props, plugin }) {
-    createApp({ render: () => h(App, props) })
+    const app = createApp({ render: () => h(App, props) })
       .use(plugin)
       .use(ZiggyVue, Ziggy)
       .use(Toast, { position: POSITION.BOTTOM_LEFT })
-      .use(VCalendar, {})
-      .mount(el);
+      .use(VCalendar, {});
+
+    if (import.meta.env.PROD) {
+      Sentry.init({
+        app,
+        dsn: import.meta.env.VITE_SENTRY_DSN_PUBLIC,
+      });
+
+      const user = (props.initialPage.props as Partial<PageProps>).auth?.user;
+      if (user) {
+        // users.email holds the member's phone number: send the id only.
+        Sentry.setUser({ id: user.id });
+      }
+    }
+
+    app.mount(el);
   },
   progress: {
     color: '#4B5563',
