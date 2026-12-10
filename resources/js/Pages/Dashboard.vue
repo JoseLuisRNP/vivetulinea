@@ -16,25 +16,35 @@
   import SvgIcon from '@/Components/SvgIcon.vue';
   import ziggyRoute from 'ziggy-js';
 
+  interface MealRecipe {
+    points: number;
+    proteins: number;
+    sugars: number;
+    fats: number;
+    empty_points: number;
+  }
+
   interface Meal {
     id: number;
     name: string;
     points: number;
     quantity: number;
+    color: string;
     consumed_at: string;
     oil_no_count: boolean;
     special_no_count: boolean;
+    recipe_id: number | null;
+    recipe: MealRecipe | null;
   }
 
   interface Meals {
     [key: string]: Meal[];
   }
 
-  interface Guideline {
+  type GuidelineCounter = 'water' | 'fruit' | 'vegetable' | 'sport';
+
+  interface Guideline extends Record<GuidelineCounter, number> {
     id: number;
-    water: string;
-    fruit: number;
-    vegetable: number;
   }
 
   const props = defineProps<{
@@ -125,7 +135,7 @@
   watchDebounced(
     search,
     () => {
-      router.reload({ preserveState: true, only: ['resultSearch'], data: { q: search.value } });
+      router.reload({ only: ['resultSearch'], data: { q: search.value } });
     },
     { debounce: 500 }
   );
@@ -167,7 +177,7 @@
 
   const user = computed(() => page.props.auth.user);
 
-  const updateGuideline = (property) => {
+  const updateGuideline = (property: GuidelineCounter) => {
     const updated = {
       ...props.guideline,
       [property]: props.guideline[property] + (property === 'sport' ? 30 : 1),
@@ -175,7 +185,7 @@
     router.post(ziggyRoute('guidelines.store', { id: props.guideline.id }), updated);
   };
 
-  const deleteMeal = (meal) => {
+  const deleteMeal = (meal: Meal) => {
     router.delete(ziggyRoute('points.destroy', { id: meal.id }));
   };
 
@@ -323,7 +333,9 @@
         <div
           class="flex items-center px-1 rounded-full"
           :class="
-            user.sugars <= pointsByColor['green'] ? 'bg-primary-content text-neutral' : 'bg-primary'
+            (user.sugars ?? 0) <= pointsByColor['green']
+              ? 'bg-primary-content text-neutral'
+              : 'bg-primary'
           "
         >
           <div class="w-2 h-2 bg-green-500 rounded-full mr-2" />
@@ -332,7 +344,7 @@
         <div
           class="flex items-center px-1 rounded-full"
           :class="
-            user.proteins <= pointsByColor['blue']
+            (user.proteins ?? 0) <= pointsByColor['blue']
               ? 'bg-primary-content text-neutral'
               : 'bg-primary'
           "
@@ -343,7 +355,9 @@
         <div
           class="flex items-center px-1 rounded-full"
           :class="
-            user.fats <= pointsByColor['red'] ? 'bg-primary-content text-neutral' : 'bg-primary'
+            (user.fats ?? 0) <= pointsByColor['red']
+              ? 'bg-primary-content text-neutral'
+              : 'bg-primary'
           "
         >
           <div class="w-2 h-2 bg-red-500 rounded-full mr-2" />
@@ -493,7 +507,7 @@
                           meal.quantity === 1 ? 'ración' : 'raciones'
                         }}</span>
                       </div>
-                      <div v-if="meal.recipe_id" class="flex items-center">
+                      <div v-if="meal.recipe" class="flex items-center">
                         <span class="w-2 h-2 rounded-full bg-green-500 mr-2" />
                         {{ roundedPoints((meal.recipe.sugars * meal.points) / meal.recipe.points) }}
                         <span class="w-2 h-2 rounded-full bg-blue-500 mr-2 ml-2" />

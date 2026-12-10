@@ -61,7 +61,7 @@
             type="number"
             placeholder="Peso en kg"
             class="input focus:border-primary"
-            @focus="$event.target.select()"
+            @focus="($event.target as HTMLInputElement).select()"
           />
         </div>
         <div class="fieldset max-w-xs relative w-full">

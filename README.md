@@ -24,6 +24,7 @@ vendor/bin/sail composer test     # PHPUnit on MySQL
 vendor/bin/sail composer lint     # Pint
 vendor/bin/sail npm run lint:check
 vendor/bin/sail npm run format:check
+vendor/bin/sail npm run typecheck
 ```
 
 ## Docs

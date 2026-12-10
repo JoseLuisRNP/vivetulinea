@@ -70,7 +70,7 @@
           type="number"
           placeholder="0"
           class="input focus:border-primary"
-          @focus="$event.target.select()"
+          @focus="($event.target as HTMLInputElement).select()"
         />
       </div>
       <div class="fieldset max-w-xs">
@@ -79,7 +79,7 @@
           v-model.number="fats"
           type="number"
           class="input focus:border-primary"
-          @focus="$event.target.select()"
+          @focus="($event.target as HTMLInputElement).select()"
         />
       </div>
       <div class="fieldset max-w-xs">
@@ -88,7 +88,7 @@
           v-model.number="sugars"
           type="number"
           class="input focus:border-primary"
-          @focus="$event.target.select()"
+          @focus="($event.target as HTMLInputElement).select()"
         />
       </div>
       <div class="fieldset max-w-xs">
@@ -97,7 +97,7 @@
           v-model.number="proteins"
           type="number"
           class="input focus:border-primary"
-          @focus="$event.target.select()"
+          @focus="($event.target as HTMLInputElement).select()"
         />
       </div>
       <div class="fieldset max-w-xs">
@@ -106,7 +106,7 @@
           v-model.number="quantity"
           type="number"
           class="input focus:border-primary"
-          @focus="$event.target.select()"
+          @focus="($event.target as HTMLInputElement).select()"
         />
       </div>
     </div>
@@ -125,7 +125,7 @@
             placeholder="Alimento"
             class="input focus:border-primary"
             :class="errors.name ? 'border-error' : ''"
-            @focus="$event.target.select()"
+            @focus="($event.target as HTMLInputElement).select()"
           />
           <span v-if="errors.name" class="text-xs text-error">{{ errors.name }}</span>
         </div>

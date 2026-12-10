@@ -3,6 +3,12 @@ export interface User {
     name: string;
     email: string;
     email_verified_at: string;
+    role: 'member' | 'dietician' | 'admin';
+    daily_points: number | null;
+    weekly_points: number | null;
+    sugars: number | null;
+    proteins: number | null;
+    fats: number | null;
 }
 
 export type PageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & {
