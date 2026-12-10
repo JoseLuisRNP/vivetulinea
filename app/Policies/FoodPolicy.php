@@ -39,6 +39,11 @@ class FoodPolicy
         return $user->isAdmin();
     }
 
+    public function deleteAny(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
     /**
      * Determine whether the user can delete the model.
      */

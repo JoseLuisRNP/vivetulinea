@@ -20,6 +20,8 @@ class ViewUserDiary extends Page
     public function mount($record): void
     {
         $this->record = static::getResource()::getModel()::findOrFail($record);
+
+        abort_unless($this->record->canSeeDiary(auth()->user()), 403);
         $this->selectedDate = request('date', now()->toDateString());
     }
 

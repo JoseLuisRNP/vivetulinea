@@ -42,7 +42,9 @@ Route::view('/cookies', 'cookies')->name('cookies');
 Route::view('/', 'index')->name('index');
 Route::view('/mapa', 'mapa')->name('mapa');
 Route::view('/politica-de-privacidad', 'politica-privacidad')->name('politica-privacidad');
-Route::get('food/no-count', [PointsController::class, 'noCountFood'])->name('food.no-count');
+Route::get('food/no-count', [PointsController::class, 'noCountFood'])
+    ->middleware(['auth', HandleActiveUsersMiddleware::class])
+    ->name('food.no-count');
 
 // Route::get('fake-login', function() {
 //    $user = \App\Models\User::find(request('id'));

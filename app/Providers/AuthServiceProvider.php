@@ -13,6 +13,8 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
+        \App\Models\Guideline::class => \App\Policies\GuidelinePolicy::class,
+        \App\Models\Recipe::class => \App\Policies\RecipePolicy::class,
         \App\Models\UserFood::class => \App\Policies\UserFoodPolicy::class,
     ];
 
