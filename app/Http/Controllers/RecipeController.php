@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Food;
 use App\Models\Recipe;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class RecipeController extends Controller
@@ -67,7 +68,7 @@ class RecipeController extends Controller
     {
 
         $validated = $this->validate(\request(), [
-            'id' => 'nullable|exists:recipes,id',
+            'id' => ['nullable', Rule::exists('recipes', 'id')->where('user_id', auth()->id())],
             'name' => 'required|string',
             'ration' => 'required|numeric',
             'proteins' => 'required|numeric',
@@ -77,7 +78,7 @@ class RecipeController extends Controller
             'points' => 'required|numeric',
             'foods' => 'required|array',
             'foods.*.food_id' => 'nullable|exists:food,id',
-            'foods.*.user_food_id' => 'nullable|exists:user_foods,id',
+            'foods.*.user_food_id' => ['nullable', Rule::exists('user_foods', 'id')->where('user_id', auth()->id())],
             'foods.*.quantity' => 'required|numeric|min:0.01',
             'foods.*.unit' => 'required|string',
         ]);
@@ -105,6 +106,8 @@ class RecipeController extends Controller
 
     public function delete(Recipe $recipe)
     {
+        $this->authorize('delete', $recipe);
+
         $recipe->meals()->delete();
         $recipe->delete();
 

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Food;
 use App\Models\Guideline;
-use App\Models\Recipe;
 use App\Support\UserTime;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -14,7 +13,7 @@ class PointsController extends Controller
     public function show($food = null)
     {
         if ($food) {
-            $food = \request('recipe') ? Recipe::find($food) : Food::find($food);
+            $food = \request('recipe') ? auth()->user()->recipes()->find($food) : Food::find($food);
         }
 
         return Inertia::render('Points', [
@@ -31,6 +30,7 @@ class PointsController extends Controller
             'color' => Rule::in(['yellow', 'blue', 'green', 'red', 'black']),
             'time_of_day' => Rule::in(['Desayuno', 'Media mañana', 'Almuerzo', 'Merienda', 'Cena']),
             'consumed_at' => 'required|date',
+            'recipe_id' => ['nullable', Rule::exists('recipes', 'id')->where('user_id', auth()->id())],
         ]);
 
         auth()->user()->meals()->create([
@@ -81,6 +81,8 @@ class PointsController extends Controller
 
     public function storeGuideline(Guideline $guideline)
     {
+        $this->authorize('update', $guideline);
+
         $this->validate(\request(), [
             'water' => 'required|numeric',
             'fruit' => 'required|numeric',
