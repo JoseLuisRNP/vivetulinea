@@ -7,7 +7,6 @@ use App\Http\Controllers\FavoriteFoodController;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\MenuAppController;
 use App\Http\Controllers\PointsController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\ShowWeightsController;
 use App\Http\Controllers\UserFoodController;
@@ -56,9 +55,6 @@ Route::get('campaign', [RegisteredUserController::class, 'create'])
 
 Route::prefix('app')->middleware(['auth', HandleActiveUsersMiddleware::class])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('calculator', [CalculatorController::class, 'show'])->name('calculator');
     Route::get('weight-info', [ShowWeightsController::class, 'show'])->name('weights.show');
     Route::get('weight', [WeightController::class, 'show'])->name('weight.show');
