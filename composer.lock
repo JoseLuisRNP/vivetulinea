@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b8aad34e782f3184fb103cf44d117822",
+    "content-hash": "89c20140bb268d15566eaf85e622e478",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -10098,16 +10098,16 @@
         },
         {
             "name": "filament/upgrade",
-            "version": "v4.17.5",
+            "version": "v5.12.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/filamentphp/upgrade.git",
-                "reference": "930c58027e7af0034484b65919548ddcf048767d"
+                "reference": "025777b5cafbc30e27f25084872d2a595d29dd65"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/filamentphp/upgrade/zipball/930c58027e7af0034484b65919548ddcf048767d",
-                "reference": "930c58027e7af0034484b65919548ddcf048767d",
+                "url": "https://api.github.com/repos/filamentphp/upgrade/zipball/025777b5cafbc30e27f25084872d2a595d29dd65",
+                "reference": "025777b5cafbc30e27f25084872d2a595d29dd65",
                 "shasum": ""
             },
             "require": {
@@ -10117,16 +10117,9 @@
                 "rector/rector": "^2.0"
             },
             "bin": [
-                "bin/filament-v4"
+                "bin/filament-v5"
             ],
             "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Filament\\Upgrade\\UpgradeServiceProvider"
-                    ]
-                }
-            },
             "autoload": {
                 "psr-4": {
                     "Filament\\Upgrade\\": "src"
@@ -10136,13 +10129,13 @@
             "license": [
                 "MIT"
             ],
-            "description": "Upgrade Filament v3 code to Filament v4.",
+            "description": "Upgrade Filament v4 code to Filament v5.",
             "homepage": "https://github.com/filamentphp/filament",
             "support": {
                 "issues": "https://github.com/filamentphp/filament/issues",
                 "source": "https://github.com/filamentphp/filament"
             },
-            "time": "2026-11-28T21:49:38+00:00"
+            "time": "2026-11-07T20:57:12+00:00"
         },
         {
             "name": "filp/whoops",
