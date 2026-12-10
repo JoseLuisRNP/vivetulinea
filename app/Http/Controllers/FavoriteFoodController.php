@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Food;
+use Illuminate\Support\Facades\Cache;
 
 class FavoriteFoodController extends Controller
 {
@@ -16,7 +17,7 @@ class FavoriteFoodController extends Controller
             $user->favoriteFoods()->attach($food->id);
         }
 
-        \Illuminate\Support\Facades\Cache::increment("user_{$user->id}_dashboard_version");
+        Cache::increment("user_{$user->id}_dashboard_version");
 
         return redirect()->back();
     }
