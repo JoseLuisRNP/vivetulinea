@@ -21,3 +21,6 @@ yarn-error.log
 # Server-side leftovers (prod backups and hand-made config copies)
 /storage/backups
 *.bak.*
+
+# Local agent settings
+/.claude/settings.local.json
