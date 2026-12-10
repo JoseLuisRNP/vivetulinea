@@ -98,16 +98,9 @@
 
     <div class="flex gap-4 items-center justify-center mt-4 w-full px-4">
       <div class="fieldset max-w-xs flex-1">
-        <input
-          v-model="search"
-          type="text"
-          placeholder="Buscar receta"
-          class="input"
-        />
+        <input v-model="search" type="text" placeholder="Buscar receta" class="input" />
       </div>
-      <Link :href="ziggyRoute('recipes.new')" class="btn btn-primary">
-        + Crear receta
-      </Link>
+      <Link :href="ziggyRoute('recipes.new')" class="btn btn-primary"> + Crear receta </Link>
     </div>
 
     <div class="mt-4 w-full p-4">
@@ -194,13 +187,7 @@
       >
         Anterior
       </Link>
-      <button
-        v-else
-        disabled
-        class="join-item btn bg-gray-100 text-neutral"
-      >
-        Anterior
-      </button>
+      <button v-else disabled class="join-item btn bg-gray-100 text-neutral">Anterior</button>
       <Link
         v-if="foods.next_page_url"
         :href="foods.next_page_url"
@@ -208,13 +195,7 @@
       >
         Siguiente
       </Link>
-      <button
-        v-else
-        disabled
-        class="join-item btn bg-gray-100 text-neutral"
-      >
-        Siguiente
-      </button>
+      <button v-else disabled class="join-item btn bg-gray-100 text-neutral">Siguiente</button>
     </div>
   </div>
 </template>

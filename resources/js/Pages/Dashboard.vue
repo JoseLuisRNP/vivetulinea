@@ -49,7 +49,6 @@
     day: string;
   }>();
 
-
   // Local calendar day being shown. It comes from the server so the header
   // and the data always match.
   const dayActive = ref(parseLocalDate(props.day));
@@ -169,8 +168,11 @@
   const user = computed(() => page.props.auth.user);
 
   const updateGuideline = (property) => {
-    props.guideline[property] += property === 'sport' ? 30 : 1;
-    router.post(ziggyRoute('guidelines.store', { id: props.guideline.id }), { ...props.guideline });
+    const updated = {
+      ...props.guideline,
+      [property]: props.guideline[property] + (property === 'sport' ? 30 : 1),
+    };
+    router.post(ziggyRoute('guidelines.store', { id: props.guideline.id }), updated);
   };
 
   const deleteMeal = (meal) => {
@@ -271,9 +273,9 @@
             </Link>
             <button
               v-if="result.is_favorite !== undefined"
-              @click.stop="handleToggleFavorite(result.id)"
               class="shrink-0 flex items-center justify-center w-5 h-5 hover:opacity-70 transition-opacity text-yellow-500 ml-2"
               type="button"
+              @click.stop="handleToggleFavorite(result.id)"
             >
               <SvgIcon :name="result.is_favorite ? 'star-filled' : 'star'" class="w-5 h-5" />
             </button>
@@ -305,10 +307,11 @@
         <div class="flex flex-col items-center w-1/3">
           <div class="relative text-4xl">
             <div
-v-if="weekPointsConsumedThisDay"
-class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center justify-center"
-            :class="!noCountDay ? 'bg-secondary-focus' : 'bg-primary-focus'">
-{{ weekPointsConsumedThisDay }}
+              v-if="weekPointsConsumedThisDay"
+              class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center justify-center"
+              :class="!noCountDay ? 'bg-secondary-focus' : 'bg-primary-focus'"
+            >
+              {{ weekPointsConsumedThisDay }}
             </div>
             {{ weekRemainingPoints }}
           </div>
@@ -447,7 +450,13 @@ class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center j
               </div>
             </Link>
             <Link
-              :href="ziggyRoute('my-foods.index', { time: time || getCurrentTimeOfDay(), dayActive: dayActiveString, noCountDay })"
+              :href="
+                ziggyRoute('my-foods.index', {
+                  time: time || getCurrentTimeOfDay(),
+                  dayActive: dayActiveString,
+                  noCountDay,
+                })
+              "
               class="text-primary-content bg-primary rounded-full h-3 w-3 flex items-center justify-center p-3 z-10"
             >
               +
@@ -486,9 +495,7 @@ class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center j
                       </div>
                       <div v-if="meal.recipe_id" class="flex items-center">
                         <span class="w-2 h-2 rounded-full bg-green-500 mr-2" />
-                        {{
-                          roundedPoints((meal.recipe.sugars * meal.points) / meal.recipe.points)
-                        }}
+                        {{ roundedPoints((meal.recipe.sugars * meal.points) / meal.recipe.points) }}
                         <span class="w-2 h-2 rounded-full bg-blue-500 mr-2 ml-2" />
                         {{
                           roundedPoints((meal.recipe.proteins * meal.points) / meal.recipe.points)

@@ -95,12 +95,7 @@
 
     <div class="flex gap-4 items-end justify-center mt-4">
       <div class="fieldset max-w-xs">
-        <input
-          v-model="search"
-          type="text"
-          placeholder="Buscar alimento"
-          class="input"
-        />
+        <input v-model="search" type="text" placeholder="Buscar alimento" class="input" />
       </div>
 
       <ColorFilter v-model="selectedColor" @update:model-value="handleColorChange" />
@@ -133,13 +128,7 @@
       >
         Anterior
       </Link>
-      <button
-        v-else
-        disabled
-        class="join-item btn bg-gray-100 text-neutral"
-      >
-        Anterior
-      </button>
+      <button v-else disabled class="join-item btn bg-gray-100 text-neutral">Anterior</button>
       <Link
         v-if="foods.next_page_url"
         :href="foods.next_page_url"
@@ -147,13 +136,7 @@
       >
         Siguiente
       </Link>
-      <button
-        v-else
-        disabled
-        class="join-item btn bg-gray-100 text-neutral"
-      >
-        Siguiente
-      </button>
+      <button v-else disabled class="join-item btn bg-gray-100 text-neutral">Siguiente</button>
     </div>
   </div>
 </template>
