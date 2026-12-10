@@ -19,7 +19,7 @@ rm -rf ./node_modules
 
 # Prepare Laravel
 
-php artisan migrate --force --seed
+php artisan migrate --force
 php artisan config:cache
 php artisan event:cache
 php artisan route:cache
