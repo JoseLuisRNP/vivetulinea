@@ -6,25 +6,27 @@
   import { Head, Link, router } from '@inertiajs/vue3';
   import SvgIcon from '@/Components/SvgIcon.vue';
 
+  type WeightPoint = {
+    date: string;
+    value: number;
+    index: number;
+    id: number;
+  };
+
   const props = defineProps<{
-    weights: {
-      date: string;
-      value: number;
-      index: number;
-      id: number;
-    }[];
+    weights: WeightPoint[];
     targetWeight: number;
     selectedRange: string;
   }>();
 
-  const x = (d) => d.index;
-  const y = (d) => d.value;
+  const x = (d: WeightPoint) => d.index;
+  const y = (d: WeightPoint) => d.value;
 
-  const targetX = (d) => d.index;
+  const targetX = (d: WeightPoint) => d.index;
   const targetY = () => props.targetWeight;
 
   const triggers = {
-    [Scatter.selectors.point]: (d) => `Fecha: ${d.date}<br/>Peso: ${d.value} kg`,
+    [Scatter.selectors.point]: (d: WeightPoint) => `Fecha: ${d.date}<br/>Peso: ${d.value} kg`,
   };
 
   const currentWeight = computed(() => props.weights[props.weights.length - 1]);

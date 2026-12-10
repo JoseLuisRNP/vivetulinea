@@ -31,7 +31,8 @@
     color: string;
     special_no_count: boolean;
     oil_no_count: boolean;
-    quantity?: number;
+    points: number;
+    quantity: number;
     unit?: string;
   }
 

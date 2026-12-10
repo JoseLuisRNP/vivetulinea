@@ -23,7 +23,7 @@ A change is done when these are green (CI runs the same on every PR):
 
 - `sail composer test`: PHPUnit on the MySQL `testing` database, never SQLite, because the app uses MySQL-only SQL.
 - `sail composer lint`: Pint.
-- `sail npm run lint:check`, `sail npm run format:check`, `sail npx vue-tsc --noEmit`, `sail npm run build`.
+- `sail npm run lint:check`, `sail npm run format:check`, `sail npm run typecheck`, `sail npm run build`.
 
 ## Gotchas
 

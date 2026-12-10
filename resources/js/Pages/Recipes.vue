@@ -25,18 +25,27 @@
     to: number;
     total: number;
   }
+  interface RecipeFoodItem {
+    id: number;
+    name: string;
+    color: string;
+    points: number;
+    quantity: number;
+  }
+
+  // Each line points at a catalogue food or at one of the member's own foods.
   interface RecipeFood {
     id: number;
     quantity: number;
     unit: string;
-    food: {
-      id: number;
-      name: string;
-      color: string;
-      points: number;
-      quantity: number;
-    };
+    food_id: number | null;
+    user_food_id: number | null;
+    food: RecipeFoodItem | null;
+    user_food: RecipeFoodItem | null;
   }
+
+  // The food a recipe line points at (member's own food first).
+  const itemOf = (line: RecipeFood) => (line.user_food ?? line.food) as RecipeFoodItem;
 
   interface Recipe {
     id: number;
@@ -138,25 +147,25 @@
                   <div
                     class="w-2 h-2 rounded-full mr-2"
                     :class="{
-                      'bg-blue-500': (f.user_food || f.food).color === 'blue',
-                      'bg-green-500': (f.user_food || f.food).color === 'green',
-                      'bg-yellow-500': (f.user_food || f.food).color === 'yellow',
-                      'bg-red-500': (f.user_food || f.food).color === 'red',
-                      'bg-black': (f.user_food || f.food).color === 'black',
+                      'bg-blue-500': itemOf(f).color === 'blue',
+                      'bg-green-500': itemOf(f).color === 'green',
+                      'bg-yellow-500': itemOf(f).color === 'yellow',
+                      'bg-red-500': itemOf(f).color === 'red',
+                      'bg-black': itemOf(f).color === 'black',
                     }"
                   />
                   <div class="flex justify-between w-full items-center">
                     <div>
                       <div class="text-sm">
-                        {{ (f.user_food || f.food).name }}
+                        {{ itemOf(f).name }}
                         <span v-if="f.user_food_id" class="text-[10px] opacity-60">(Propio)</span>
                       </div>
                       <div class="text-xs">
                         {{ f.quantity }} {{ f.unit }} -
                         {{
                           f.user_food_id
-                            ? f.user_food.points
-                            : roundedPoints((f.quantity * f.food.points) / f.food.quantity)
+                            ? itemOf(f).points
+                            : roundedPoints((f.quantity * itemOf(f).points) / itemOf(f).quantity)
                         }}
                         puntos
                       </div>

@@ -18,9 +18,9 @@
   const color = ref(props.food?.color || 'yellow');
   const timeOfDay = ref(urlParams.get('time') || 'Desayuno');
   const points = ref(0);
-  const noCountDay = ref(!!parseInt(urlParams.get('noCountDay')));
-  const oilCount = ref(parseInt(urlParams.get('oil')));
-  const specialCount = ref(parseInt(urlParams.get('special')));
+  const noCountDay = ref(!!parseInt(urlParams.get('noCountDay') ?? ''));
+  const oilCount = ref(parseInt(urlParams.get('oil') ?? ''));
+  const specialCount = ref(parseInt(urlParams.get('special') ?? ''));
   const quantity = ref(
     noCountDay.value && props.food && (props.food.special_no_count || props.food.oil_no_count)
       ? 1
@@ -86,7 +86,7 @@
             class="input focus:border-primary w-full"
             :disabled="food"
             style="color: #3b424e"
-            @focus="$event.target.select()"
+            @focus="($event.target as HTMLInputElement).select()"
           />
         </div>
         <div v-if="!food" class="fieldset w-full mb-4">
@@ -96,7 +96,7 @@
             type="number"
             placeholder="Alimento"
             class="input focus:border-primary w-full"
-            @focus="$event.target.select()"
+            @focus="($event.target as HTMLInputElement).select()"
           />
         </div>
         <div class="fieldset w-full mb-4">
@@ -108,7 +108,7 @@
             type="number"
             placeholder="0"
             class="input focus:border-primary w-full"
-            @focus="$event.target.select()"
+            @focus="($event.target as HTMLInputElement).select()"
           />
         </div>
         <div v-if="!food" class="fieldset w-full mb-4">

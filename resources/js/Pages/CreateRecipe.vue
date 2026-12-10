@@ -28,14 +28,14 @@
   watchDebounced(
     search,
     () => {
-      router.reload({ preserveState: true, only: ['resultSearch'], data: { q: search.value } });
+      router.reload({ only: ['resultSearch'], data: { q: search.value } });
     },
     { debounce: 500 }
   );
 
   const name = ref(props.recipe?.name || '');
   const ration = ref(props.recipe?.quantity || 1);
-  const foods = ref(
+  const foods = ref<Food[]>(
     props.recipe?.foods?.map((f: any) => {
       const foodItem = f.user_food_id
         ? { ...f.user_food, isUserFood: true }
@@ -49,7 +49,7 @@
       if (food.isUserFood) {
         return food.points;
       }
-      const result = (food.recipeQuantity * food.points) / food.quantity;
+      const result = ((food.recipeQuantity ?? 0) * food.points) / food.quantity;
       return roundedPoints(result);
     })
   );
@@ -63,7 +63,7 @@
   const totalRecipePointsByColor = computed(() => {
     return foods.value.reduce(
       (acc, food, currentIndex) => {
-        acc[food.color] += calculatedPointsPerFood.value[currentIndex];
+        acc[food.color as keyof typeof acc] += calculatedPointsPerFood.value[currentIndex];
         return acc;
       },
       {
@@ -72,7 +72,7 @@
         red: 0,
         yellow: 0,
         black: 0,
-      } as Record<string, number>
+      } as Record<'green' | 'blue' | 'red' | 'yellow' | 'black', number>
     );
   });
 
@@ -150,7 +150,7 @@
           type="text"
           placeholder="Tu receta"
           class="input"
-          @focus="$event.target.select()"
+          @focus="($event.target as HTMLInputElement).select()"
         />
       </div>
       <div class="fieldset max-w-xs">
@@ -160,7 +160,7 @@
           type="number"
           placeholder="1"
           class="input"
-          @focus="$event.target.select()"
+          @focus="($event.target as HTMLInputElement).select()"
         />
       </div>
       <div class="fieldset max-w-xs">
@@ -169,7 +169,7 @@
           v-model="search"
           placeholder="Buscar alimento"
           class="input"
-          @focus="$event.target.select()"
+          @focus="($event.target as HTMLInputElement).select()"
         />
         <div class="relative">
           <div
