@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class NoCountDay extends Model
 {
-    use HasFactory, ClearsDashboardCache;
+    use ClearsDashboardCache, HasFactory;
 
     protected $guarded = [];
 
@@ -16,7 +16,6 @@ class NoCountDay extends Model
     protected $casts = [
         'date' => 'datetime',
     ];
-
 
     public function user()
     {

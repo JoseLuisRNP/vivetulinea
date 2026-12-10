@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useSlots } from 'vue';
-import SvgIcon from '@/Components/SvgIcon.vue';
+  import { useSlots } from 'vue';
+  import SvgIcon from '@/Components/SvgIcon.vue';
 
   interface Food {
     id: number;
@@ -45,7 +45,6 @@ import SvgIcon from '@/Components/SvgIcon.vue';
   };
 
   const slots = useSlots();
-
 </script>
 
 <template>
@@ -62,13 +61,13 @@ import SvgIcon from '@/Components/SvgIcon.vue';
       class="w-2 h-2 rounded-full mr-2"
       :class="colorClasses[food.color as keyof typeof colorClasses] || 'bg-gray-500'"
     />
-      <div class="flex justify-between w-full min-w-0 gap-2">
+    <div class="flex justify-between w-full min-w-0 gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <button
           v-if="food.is_favorite !== undefined"
-          @click="handleStarClick"
           class="shrink-0 flex items-center justify-center w-5 h-5 hover:opacity-70 transition-opacity text-yellow-500"
           type="button"
+          @click="handleStarClick"
         >
           <SvgIcon :name="food.is_favorite ? 'star-filled' : 'star'" class="w-5 h-5" />
         </button>
@@ -77,16 +76,12 @@ import SvgIcon from '@/Components/SvgIcon.vue';
       <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
         <slot name="extra"></slot>
         <template v-if="!slots.extra">
-            <div v-if="food.points && food.quantity">
-          {{ food.points }} pts / {{ food.quantity }}{{ food.unit || '' }}
-        </div>
-        <div v-else-if="food.quantity">
-          {{ food.quantity }}{{ food.unit || '' }}
-        </div>
+          <div v-if="food.points && food.quantity">
+            {{ food.points }} pts / {{ food.quantity }}{{ food.unit || '' }}
+          </div>
+          <div v-else-if="food.quantity">{{ food.quantity }}{{ food.unit || '' }}</div>
         </template>
-       
       </div>
     </div>
   </li>
 </template>
-

@@ -26,11 +26,11 @@ class DashboardService
         $noCountDays = $user->noCountDays()
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->get()
-            ->keyBy(fn($d) => Carbon::parse($d->date)->format('Y-m-d'));
+            ->keyBy(fn ($d) => Carbon::parse($d->date)->format('Y-m-d'));
 
         // Current day data
         $dayString = $day->toDateString();
-        $meals = $weeklyMeals->filter(fn($meal) => $meal->consumed_at->toDateString() === $dayString);
+        $meals = $weeklyMeals->filter(fn ($meal) => $meal->consumed_at->toDateString() === $dayString);
         $noCountDay = $noCountDays->has($dayString);
 
         $pointsByColor = $this->calculatePointsByColor($meals);
@@ -91,12 +91,13 @@ class DashboardService
      */
     private function calculateWeeklyPointsExceeded(Collection $weeklyMeals, Collection $noCountDays, $dailyPointsLimit): float
     {
-        return $weeklyMeals->groupBy(fn($m) => $m->consumed_at->toDateString())
+        return $weeklyMeals->groupBy(fn ($m) => $m->consumed_at->toDateString())
             ->map(function ($dayMeals, $date) use ($noCountDays, $dailyPointsLimit) {
                 if ($noCountDays->has($date)) {
                     return $dayMeals->sum('points');
                 }
                 $dayTotal = $dayMeals->sum('points');
+
                 return max(0, $dayTotal - $dailyPointsLimit);
             })->sum();
     }
@@ -106,7 +107,7 @@ class DashboardService
      */
     private function format_number($num, $allowNegative = false)
     {
-        if ($num < 0 && !$allowNegative) {
+        if ($num < 0 && ! $allowNegative) {
             return 0;
         }
         if ($num == intval($num)) {

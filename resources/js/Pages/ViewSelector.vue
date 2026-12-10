@@ -19,15 +19,13 @@
 
   const role = usePage().props.auth.user.role;
 
-  if(props.shouldShowToast) {
+  if (props.shouldShowToast) {
     toast(WeightToast, {
       toastClassName: ['!bg-primary', '!text-white'],
       closeButtonClassName: '!text-white',
-      timeout: false
+      timeout: false,
     });
   }
-
-
 </script>
 <template>
   <Head title="Menu" />
@@ -58,7 +56,7 @@
               <span class="text-xl">Calculadora</span>
             </Link>
           </div>
-          <div class="divider divider-horizontal"/>
+          <div class="divider divider-horizontal" />
           <div class="grid h-20 flex-grow card rounded-box place-items-center basis-1/2">
             <Link
               :href="ziggyRoute('weights.show')"

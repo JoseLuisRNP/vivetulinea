@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Imports\FoodImport;
 use Illuminate\Console\Command;
-use Maatwebsite\Excel\Facades\Excel;
 
 class FoodImportCommand extends Command
 {
@@ -28,7 +27,7 @@ class FoodImportCommand extends Command
     public function handle()
     {
         $this->output->title('Starting import');
-        (new FoodImport())->withOutput($this->output)->import('food.xlsx');
+        (new FoodImport)->withOutput($this->output)->import('food.xlsx');
         $this->output->success('Import successful');
     }
 }

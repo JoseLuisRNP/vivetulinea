@@ -4,8 +4,8 @@ namespace App\Filament\Resources\UserResource\Pages;
 
 use App\Filament\Resources\UserResource;
 use Filament\Resources\Pages\Page;
-use Illuminate\Support\Carbon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Carbon;
 
 class ViewUserDiary extends Page
 {
@@ -14,6 +14,7 @@ class ViewUserDiary extends Page
     protected string $view = 'filament.resources.user-resource.pages.view-user-diary';
 
     public $record;
+
     public $selectedDate;
 
     public function mount($record): void
@@ -22,14 +23,14 @@ class ViewUserDiary extends Page
         $this->selectedDate = request('date', now()->toDateString());
     }
 
-    public function getTitle(): string | Htmlable
+    public function getTitle(): string|Htmlable
     {
-        return 'Diario de ' . $this->record->name;
+        return 'Diario de '.$this->record->name;
     }
 
-    public function getHeading(): string | Htmlable
+    public function getHeading(): string|Htmlable
     {
-        return 'Diario de ' . $this->record->name;
+        return 'Diario de '.$this->record->name;
     }
 
     public function updatedSelectedDate(): void
@@ -40,7 +41,7 @@ class ViewUserDiary extends Page
     public function getMealsProperty()
     {
         $date = Carbon::parse($this->selectedDate);
-        
+
         return $this->record->meals()
             ->with('recipe')
             ->whereDate('consumed_at', $date->toDateString())
@@ -52,12 +53,12 @@ class ViewUserDiary extends Page
     {
         $totals = [];
         $times = ['Desayuno', 'Media mañana', 'Almuerzo', 'Merienda', 'Cena'];
-        
+
         foreach ($times as $time) {
             $meals = $this->meals->get($time, collect());
             $totals[$time] = $meals->sum('points');
         }
-        
+
         return $totals;
     }
 
@@ -65,7 +66,7 @@ class ViewUserDiary extends Page
     {
         $allMeals = $this->meals->flatten();
         $mealsRecipe = $allMeals->filter(fn ($meal) => $meal->recipe_id);
-        $mealsFood = $allMeals->filter(fn ($meal) => !$meal->recipe_id);
+        $mealsFood = $allMeals->filter(fn ($meal) => ! $meal->recipe_id);
 
         $pointsByColor = $mealsFood->groupBy('color')->map(function ($item, $key) {
             return $item->sum('points');
@@ -94,6 +95,7 @@ class ViewUserDiary extends Page
         if ($rounded == intval($rounded)) {
             return (string) intval($rounded);
         }
+
         return number_format($rounded, 1);
     }
 
@@ -106,7 +108,7 @@ class ViewUserDiary extends Page
     {
         $total = $this->totalDayPoints;
         $dailyPoints = $this->record->daily_points ?? 0;
-        
+
         // Si se pasa del límite, mostrar el límite como total
         return $total > $dailyPoints ? $dailyPoints : $total;
     }
@@ -115,7 +117,7 @@ class ViewUserDiary extends Page
     {
         $total = $this->totalDayPoints;
         $dailyPoints = $this->record->daily_points ?? 0;
-        
+
         // Calcular puntos extras si se pasa del límite
         return $total > $dailyPoints ? $total - $dailyPoints : 0;
     }
@@ -128,7 +130,7 @@ class ViewUserDiary extends Page
     public function getWeeklyExtraPointsProperty()
     {
         $selectedDate = Carbon::parse($this->selectedDate);
-        
+
         // Calcular el inicio de la semana basado en created_at
         $weekStartDay = $this->record->created_at->clone()->addDay()->dayOfWeek;
         $from = $selectedDate->clone()
@@ -146,22 +148,22 @@ class ViewUserDiary extends Page
             ->get();
 
         // Agrupar por día
-        $groupByDay = $weeklyMeals->groupBy(fn($meal) => $meal->consumed_at->format('Y-m-d'));
+        $groupByDay = $weeklyMeals->groupBy(fn ($meal) => $meal->consumed_at->format('Y-m-d'));
 
         // Calcular puntos extras semanales
-        $weeklyExtraPoints = $groupByDay->map(function($dayMeals, $key) use ($noCountDayWeek) {
+        $weeklyExtraPoints = $groupByDay->map(function ($dayMeals, $key) use ($noCountDayWeek) {
             $day = Carbon::parse($key);
-            
+
             // Si es un día sin contar, todos los puntos son extras
-            if($noCountDayWeek->contains(fn ($noCountDay) => $noCountDay->date->isSameDay($day))) {
+            if ($noCountDayWeek->contains(fn ($noCountDay) => $noCountDay->date->isSameDay($day))) {
                 return $dayMeals->sum('points');
             }
 
             // Si no es día sin contar, solo contar el exceso sobre el límite diario
             $total = $dayMeals->sum('points');
             $dailyPoints = $this->record->daily_points ?? 0;
-            
-            if($total > $dailyPoints) {
+
+            if ($total > $dailyPoints) {
                 return $total - $dailyPoints;
             }
 
@@ -189,7 +191,7 @@ class ViewUserDiary extends Page
     public function userDailyPoints(): int
     {
         return $this->record->daily_points ?? 0;
-    }   
+    }
 
     protected function getHeaderActions(): array
     {
@@ -198,4 +200,3 @@ class ViewUserDiary extends Page
         ];
     }
 }
-

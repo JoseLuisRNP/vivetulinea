@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Auth;
 
-use Illuminate\Validation\ValidationException;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\Invitation;
@@ -14,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -42,27 +41,25 @@ class RegisteredUserController extends Controller
         $referer = request('referer');
 
         $invitation = null;
-        if($referer) {
+        if ($referer) {
             $campaign = Campaign::firstWhere('slug', $referer);
 
-            if(!$campaign || $campaign->end_date < now()) {
+            if (! $campaign || $campaign->end_date < now()) {
                 return redirect()->back()->withErrors([
                     'referer' => 'Campaña expirada.',
                 ]);
             }
         }
 
-        if(!$referer) {
+        if (! $referer) {
             $invitation = Invitation::firstWhere('email', $request->email);
 
-            if(!$invitation) {
+            if (! $invitation) {
                 return redirect()->back()->withErrors([
                     'email' => 'No se ha encontrado ninguna invitación para este número de teléfono.',
                 ]);
             }
         }
-
-
 
         $user = User::create(array_filter([
             'name' => $invitation->name ?? 'user-'.Str::random(5),
@@ -81,7 +78,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user, true);
 
-        if($invitation) {
+        if ($invitation) {
             $invitation->delete();
         }
 

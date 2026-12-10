@@ -2,9 +2,8 @@
 
 namespace App\Filament\Resources\InvitationResource\Pages;
 
-use Filament\Actions\CreateAction;
 use App\Filament\Resources\InvitationResource;
-use Filament\Actions;
+use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListInvitations extends ListRecords

@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Food;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class FoodPolicy
 {
@@ -29,7 +28,7 @@ class FoodPolicy
      */
     public function create(User $user): bool
     {
-        return  $user->isAdmin();
+        return $user->isAdmin();
     }
 
     /**

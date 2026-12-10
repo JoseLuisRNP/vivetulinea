@@ -40,7 +40,7 @@ class DashboardTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->component('Dashboard')
                     ->has('meals')
                     ->has('remainingPoints')
@@ -56,20 +56,20 @@ class DashboardTest extends TestCase
             'user_id' => $this->user->id,
             'consumed_at' => $today,
             'points' => 5,
-            'time_of_day' => 'desayuno'
+            'time_of_day' => 'desayuno',
         ]);
 
         Meal::factory()->create([
             'user_id' => $this->user->id,
             'consumed_at' => $yesterday,
             'points' => 10,
-            'time_of_day' => 'comida'
+            'time_of_day' => 'comida',
         ]);
 
         $this->actingAs($this->user)
             ->get(route('dashboard', ['dayActive' => $today]))
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->has('meals.desayuno', 1)
                     ->missing('meals.comida')
                     ->where('remainingPoints', 25)
@@ -89,8 +89,8 @@ class DashboardTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('dashboard', ['dayActive' => $today]))
             ->assertInertia(
-                fn(Assert $page) => $page
-                    ->where('remainingPoints', "17.5")
+                fn (Assert $page) => $page
+                    ->where('remainingPoints', '17.5')
             );
     }
 
@@ -112,7 +112,7 @@ class DashboardTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('dashboard', ['dayActive' => $today]))
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->where('noCountDay', true)
                     ->where('remainingPoints', 30) // Points don't subtract on no count days
             );
@@ -131,7 +131,7 @@ class DashboardTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('dashboard'))
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->where('weekRemainingPoints', 28)
                     ->etc()
             );
@@ -161,7 +161,7 @@ class DashboardTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('dashboard', ['dayActive' => $today]))
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->where('pointsByColor.blue', 5)
                     ->where('pointsByColor.green', 2)
                     ->where('pointsByColor.red', 3)
@@ -180,7 +180,7 @@ class DashboardTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('dashboard', ['q' => 'Manzana']))
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->has('resultSearch', 2)
                     ->where('resultSearch.0.id', $food2->id) // Favorite first
                     ->where('resultSearch.1.id', $food1->id)
@@ -194,9 +194,9 @@ class DashboardTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('dashboard', ['dayActive' => $today]))
             ->assertInertia(
-                fn(Assert $page) => $page
+                fn (Assert $page) => $page
                     ->has('guideline')
-                    ->where('guideline.consumed_at', fn($val) => str_starts_with($val, $today))
+                    ->where('guideline.consumed_at', fn ($val) => str_starts_with($val, $today))
             );
 
         $this->assertDatabaseHas('guidelines', [

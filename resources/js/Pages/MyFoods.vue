@@ -122,37 +122,29 @@
 
   const saveFood = () => {
     if (editingFood.value) {
-      router.put(
-        ziggyRoute('my-foods.update', { userFood: editingFood.value.id }),
-        form.value,
-        {
-          preserveState: true,
-          preserveScroll: true,
-          onSuccess: () => {
-            closeModal();
-            toast.success('Alimento actualizado correctamente');
-          },
-          onError: () => {
-            toast.error('Error al actualizar el alimento');
-          },
-        }
-      );
+      router.put(ziggyRoute('my-foods.update', { userFood: editingFood.value.id }), form.value, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+          closeModal();
+          toast.success('Alimento actualizado correctamente');
+        },
+        onError: () => {
+          toast.error('Error al actualizar el alimento');
+        },
+      });
     } else {
-      router.post(
-        ziggyRoute('my-foods.store'),
-        form.value,
-        {
-          preserveState: true,
-          preserveScroll: true,
-          onSuccess: () => {
-            closeModal();
-            toast.success('Alimento creado correctamente');
-          },
-          onError: () => {
-            toast.error('Error al crear el alimento');
-          },
-        }
-      );
+      router.post(ziggyRoute('my-foods.store'), form.value, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+          closeModal();
+          toast.success('Alimento creado correctamente');
+        },
+        onError: () => {
+          toast.error('Error al crear el alimento');
+        },
+      });
     }
   };
 
@@ -169,20 +161,17 @@
 
   const confirmDelete = () => {
     if (foodToDelete.value) {
-      router.delete(
-        ziggyRoute('my-foods.destroy', { userFood: foodToDelete.value.id }),
-        {
-          preserveState: true,
-          preserveScroll: true,
-          onSuccess: () => {
-            closeDeleteModal();
-            toast.success('Alimento eliminado correctamente');
-          },
-          onError: () => {
-            toast.error('Error al eliminar el alimento');
-          },
-        }
-      );
+      router.delete(ziggyRoute('my-foods.destroy', { userFood: foodToDelete.value.id }), {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+          closeDeleteModal();
+          toast.success('Alimento eliminado correctamente');
+        },
+        onError: () => {
+          toast.error('Error al eliminar el alimento');
+        },
+      });
     }
   };
 
@@ -245,27 +234,21 @@
           Gestiona tus alimentos personalizados
         </p>
       </div>
-    </div>  
+    </div>
 
     <div class="flex gap-4 items-center justify-center mt-4 w-full px-4">
       <div class="fieldset max-w-xs flex-1">
-        <input
-          v-model="search"
-          type="text"
-          placeholder="Buscar alimento"
-          class="input"
-        />
+        <input v-model="search" type="text" placeholder="Buscar alimento" class="input" />
       </div>
-      <button
-        v-if="userFoods.total > 0"
-        class="btn btn-primary"
-        @click="openCreateModal"
-      >
+      <button v-if="userFoods.total > 0" class="btn btn-primary" @click="openCreateModal">
         + Crear alimento
       </button>
     </div>
 
-    <div v-if="userFoods.total === 0 && !search.trim()" class="flex flex-col items-center justify-center py-16 px-4">
+    <div
+      v-if="userFoods.total === 0 && !search.trim()"
+      class="flex flex-col items-center justify-center py-16 px-4"
+    >
       <div class="text-center">
         <h3 class="text-2xl font-bold text-gray-900 mb-4">No tienes alimentos creados</h3>
         <p class="text-gray-600 mb-8">
@@ -277,7 +260,10 @@
       </div>
     </div>
 
-    <div v-else-if="userFoods.data.length === 0 && search.trim()" class="flex flex-col items-center justify-center py-16 px-4">
+    <div
+      v-else-if="userFoods.data.length === 0 && search.trim()"
+      class="flex flex-col items-center justify-center py-16 px-4"
+    >
       <div class="text-center">
         <p class="text-gray-600">No se encontraron alimentos que coincidan con "{{ search }}"</p>
       </div>
@@ -305,9 +291,9 @@
               </div>
               <div class="relative">
                 <button
-                  @click.stop="toggleMenu(food.id)"
                   class="btn btn-ghost btn-sm btn-square"
                   type="button"
+                  @click.stop="toggleMenu(food.id)"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -360,13 +346,7 @@
       >
         Anterior
       </Link>
-      <button
-        v-else
-        disabled
-        class="join-item btn bg-gray-100 text-neutral"
-      >
-        Anterior
-      </button>
+      <button v-else disabled class="join-item btn bg-gray-100 text-neutral">Anterior</button>
       <Link
         v-if="userFoods.next_page_url"
         :href="userFoods.next_page_url"
@@ -374,13 +354,7 @@
       >
         Siguiente
       </Link>
-      <button
-        v-else
-        disabled
-        class="join-item btn bg-gray-100 text-neutral"
-      >
-        Siguiente
-      </button>
+      <button v-else disabled class="join-item btn bg-gray-100 text-neutral">Siguiente</button>
     </div>
 
     <!-- Modal crear/editar -->
@@ -458,4 +432,3 @@
     </dialog>
   </div>
 </template>
-

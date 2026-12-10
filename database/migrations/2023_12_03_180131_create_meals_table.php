@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('meals', function (Blueprint $table) {
             $table->id();
-            $table->float( 'points');
-            $table->float( 'quantity');
+            $table->float('points');
+            $table->float('quantity');
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('consumed_at');
             $table->timestamps();

@@ -34,13 +34,6 @@ export default [
       'vue/no-v-html': 'off',
       'vue/require-default-prop': 'off',
       'vue/block-lang': 'off',
-      'vue/max-attributes-per-line': [
-        'error',
-        {
-          singleline: 3,
-          multiline: 1,
-        },
-      ],
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': [
         'warn',
@@ -54,9 +47,3 @@ export default [
     },
   },
 ];
-
-
-
-
-
-
