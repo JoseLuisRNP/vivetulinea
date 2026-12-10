@@ -21,8 +21,8 @@ class UserFoodControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertInertia(fn ($page) => $page
             ->component('MyFoods')
-            ->has('userFoods', 1)
-            ->where('userFoods.0.id', $userFood->id)
+            ->has('userFoods.data', 1)
+            ->where('userFoods.data.0.id', $userFood->id)
         );
     }
 
@@ -122,11 +122,11 @@ class UserFoodControllerTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('my-foods.add-meal', $userFood), [
             'time' => 'Desayuno',
-            'dayActive' => now()->toISOString(),
+            'dayActive' => '2026-03-15',
             'noCountDay' => false,
         ]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('dashboard', ['dayActive' => '2026-03-15']));
         $this->assertDatabaseHas('meals', [
             'user_id' => $user->id,
             'name' => 'Mi alimento',
