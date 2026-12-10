@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Food;
+use App\Models\Guideline;
 use App\Models\Meal;
 use App\Models\NoCountDay;
 use App\Models\Recipe;
@@ -203,7 +204,7 @@ class DashboardTest extends TestCase
             'user_id' => $this->user->id,
         ]);
 
-        $guideline = \App\Models\Guideline::where('user_id', $this->user->id)->first();
+        $guideline = Guideline::where('user_id', $this->user->id)->first();
         $this->assertTrue(str_starts_with($guideline->consumed_at, $today));
     }
 }

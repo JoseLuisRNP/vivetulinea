@@ -2,10 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
+use App\Models\UserFood;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\UserFood>
+ * @extends Factory<UserFood>
  */
 class UserFoodFactory extends Factory
 {
@@ -17,7 +19,7 @@ class UserFoodFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => \App\Models\User::factory(),
+            'user_id' => User::factory(),
             'name' => fake()->words(2, true),
             'color' => fake()->randomElement(['yellow', 'blue', 'green', 'red', 'black']),
             'points' => fake()->randomFloat(1, 1, 20),
