@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\FoodResource\Pages\ListFood;
+use App\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Models\Food;
 use App\Models\Guideline;
 use App\Models\Recipe;
 use App\Models\User;
 use App\Models\UserFood;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AuthorizationTest extends TestCase
@@ -147,6 +151,38 @@ class AuthorizationTest extends TestCase
         $this->actingAs($dietician)
             ->get(route('filament.admin.resources.users.diary', $member))
             ->assertOk();
+    }
+
+    public function test_dietician_bulk_delete_only_removes_their_own_members(): void
+    {
+        $dietician = User::factory()->create(['role' => 'dietician']);
+        $ownMember = User::factory()->create(['dietician_id' => $dietician->id]);
+        $foreignMember = User::factory()->create(['dietician_id' => User::factory()->create(['role' => 'dietician'])->id]);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($dietician);
+        Filament::setCurrentPanel('admin');
+
+        Livewire::test(ListUsers::class)
+            ->callTableBulkAction('delete', [$ownMember, $foreignMember, $admin]);
+
+        $this->assertModelMissing($ownMember);
+        $this->assertModelExists($foreignMember);
+        $this->assertModelExists($admin);
+    }
+
+    public function test_dietician_cannot_bulk_delete_foods(): void
+    {
+        $dietician = User::factory()->create(['role' => 'dietician']);
+        $food = Food::factory()->create();
+
+        $this->actingAs($dietician);
+        Filament::setCurrentPanel('admin');
+
+        Livewire::test(ListFood::class)
+            ->assertTableBulkActionHidden('delete');
+
+        $this->assertModelExists($food);
     }
 
     /**

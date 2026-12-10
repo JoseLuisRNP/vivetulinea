@@ -39,6 +39,15 @@ class UserPolicy
     }
 
     /**
+     * Bulk delete is offered to staff; each selected user is then checked
+     * against delete().
+     */
+    public function deleteAny(User $user): bool
+    {
+        return $user->isAdmin() || $user->isDietician();
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, User $model): bool
