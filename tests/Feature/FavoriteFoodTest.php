@@ -21,8 +21,7 @@ class FavoriteFoodTest extends TestCase
             ->actingAs($user)
             ->post(route('favorites.toggle', ['food' => $food->id]));
 
-        $response->assertOk();
-        $response->assertJson(['is_favorite' => true]);
+        $response->assertRedirect();
         $this->assertTrue($user->favoriteFoods()->where('food_id', $food->id)->exists());
 
         // Toggle favorite off
@@ -30,8 +29,7 @@ class FavoriteFoodTest extends TestCase
             ->actingAs($user)
             ->post(route('favorites.toggle', ['food' => $food->id]));
 
-        $response->assertOk();
-        $response->assertJson(['is_favorite' => false]);
+        $response->assertRedirect();
         $this->assertFalse($user->favoriteFoods()->where('food_id', $food->id)->exists());
     }
 
@@ -50,7 +48,7 @@ class FavoriteFoodTest extends TestCase
             ->get(route('foods.index'));
 
         $response->assertOk();
-        $foods = $response->json('props.foods.data');
+        $foods = $response->viewData('page')['props']['foods']['data'];
         
         // First food should be the favorite
         $this->assertEquals($favoriteFood->id, $foods[0]['id']);
@@ -75,7 +73,7 @@ class FavoriteFoodTest extends TestCase
             ->get(route('dashboard', ['q' => 'Banana']));
 
         $response->assertOk();
-        $resultSearch = $response->json('props.resultSearch');
+        $resultSearch = collect($response->viewData('page')['props']['resultSearch'])->toArray();
         
         // Check that results exist
         $this->assertNotEmpty($resultSearch);

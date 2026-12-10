@@ -7,7 +7,6 @@
 
   import { computed, ref, onMounted } from 'vue';
   import { Head } from '@inertiajs/vue3';
-  import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
   import { useToast } from 'vue-toastification';
   import WeightToast from '@/Components/WeightToast.vue';
   import SvgIcon from '@/Components/SvgIcon.vue';

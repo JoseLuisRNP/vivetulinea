@@ -5,7 +5,6 @@
   import ziggyRoute from 'ziggy-js';
 
   defineProps<{
-    canResetPassword?: boolean;
     status?: string;
   }>();
 
