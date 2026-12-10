@@ -45,8 +45,9 @@ class RegisteredUserController extends Controller
         if ($referer) {
             $campaign = Campaign::firstWhere('slug', $referer);
 
-            // end_date is the campaign's last valid day, inclusive.
-            if (! $campaign || $campaign->end_date < UserTime::today()->toDateString()) {
+            // end_date is the campaign's last valid day, inclusive, on the
+            // clinic's clock (not the client-controlled tz cookie).
+            if (! $campaign || $campaign->end_date < now(UserTime::DEFAULT_TIMEZONE)->toDateString()) {
                 return redirect()->back()->withErrors([
                     'referer' => 'Campaña expirada.',
                 ]);

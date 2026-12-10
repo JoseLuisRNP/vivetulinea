@@ -95,6 +95,23 @@ class LocalDayTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => '600111222', 'campaign_id' => $campaign->id]);
     }
 
+    public function test_campaign_end_date_ignores_the_client_timezone(): void
+    {
+        // 16/03 00:30 in Madrid; a UTC-12 cookie would still say 15/03.
+        $this->travelTo(Carbon::parse('2026-03-15 23:30:00', 'UTC'));
+        $campaign = Campaign::create([
+            'name' => 'Cerrada',
+            'description' => 'Campaña',
+            'end_date' => '2026-03-15',
+        ]);
+
+        $this->withUnencryptedCookie('tz', 'Etc/GMT+12')
+            ->post('/register', ['email' => '600111222', 'referer' => $campaign->slug])
+            ->assertSessionHasErrors('referer');
+
+        $this->assertGuest();
+    }
+
     public function test_expired_campaign_users_are_deactivated(): void
     {
         $campaign = Campaign::create([
