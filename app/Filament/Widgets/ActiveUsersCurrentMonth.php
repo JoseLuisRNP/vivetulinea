@@ -3,7 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\User;
-use Carbon\Carbon;
+use App\Support\UserTime;
 use DB;
 use Filament\Widgets\ChartWidget;
 
@@ -19,7 +19,8 @@ class ActiveUsersCurrentMonth extends ChartWidget
             ->when(auth()->user()->isDietician(), fn ($q) => $q->where('dietician_id', auth()->id()))
             ->with('dietician')
             ->whereRole('member')
-            ->whereMonth('actived_at', Carbon::now()->month)
+            ->whereYear('actived_at', UserTime::now()->year)
+            ->whereMonth('actived_at', UserTime::now()->month)
             ->groupBy('dietician_id')
             ->get([
                 'dietician_id',

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
+use App\Support\UserTime;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -16,16 +16,16 @@ class ShowWeightsController extends Controller
         // Apply date range filter
         switch ($range) {
             case '1month':
-                $query->where('date', '>=', Carbon::now()->subMonth());
+                $query->where('date', '>=', UserTime::today()->subMonth());
                 break;
             case '3months':
-                $query->where('date', '>=', Carbon::now()->subMonths(3));
+                $query->where('date', '>=', UserTime::today()->subMonths(3));
                 break;
             case '6months':
-                $query->where('date', '>=', Carbon::now()->subMonths(6));
+                $query->where('date', '>=', UserTime::today()->subMonths(6));
                 break;
             case '1year':
-                $query->where('date', '>=', Carbon::now()->subYear());
+                $query->where('date', '>=', UserTime::today()->subYear());
                 break;
         }
 

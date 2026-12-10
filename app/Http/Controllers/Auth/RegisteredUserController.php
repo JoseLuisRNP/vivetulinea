@@ -7,6 +7,7 @@ use App\Models\Campaign;
 use App\Models\Invitation;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
+use App\Support\UserTime;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,8 @@ class RegisteredUserController extends Controller
         if ($referer) {
             $campaign = Campaign::firstWhere('slug', $referer);
 
-            if (! $campaign || $campaign->end_date < now()) {
+            // end_date is the campaign's last valid day, inclusive.
+            if (! $campaign || $campaign->end_date < UserTime::today()->toDateString()) {
                 return redirect()->back()->withErrors([
                     'referer' => 'Campaña expirada.',
                 ]);

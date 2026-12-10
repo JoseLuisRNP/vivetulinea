@@ -15,7 +15,7 @@ How the points diet works and how it maps to the code. UI copy and some stored v
 ## Signing up
 
 - **Invitation**: a dietitian creates an `Invitation` keyed by phone, carrying the member's name, point budgets and macros. Registering with that phone creates the user with those values and deletes the invitation.
-- **Campaign** (campaña): a public link `/campaign?referer=<slug>`. Creates a member under user `1` with `campaign_id` set. `campaigns.free_days` bounds the trial; `app:check-expired-campaigns-users` deactivates expired campaign users daily. The migration file is misspelled `campaing`.
+- **Campaign** (campaña): a public link `/campaign?referer=<slug>`. Creates a member under user `1` with `campaign_id` set. Signup stays open through `end_date` (inclusive, Madrid day). `campaigns.free_days` bounds the trial; `app:check-expired-campaigns-users` deactivates expired campaign users daily. The migration file is misspelled `campaing`.
 
 ## Points
 
@@ -43,4 +43,4 @@ A **no-count day** (día de no contar, `NoCountDay`) is a day where the daily bu
 
 ## Data retention
 
-`app:delete-meals-data` hard-deletes meals older than 3 months every day at 14:00. History beyond that does not exist.
+`app:delete-meals-data` hard-deletes meals older than 3 months every day at 14:00 Madrid time. History beyond that does not exist.
