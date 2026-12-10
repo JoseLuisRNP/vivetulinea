@@ -14,8 +14,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->command(DeleteMealsData::class)->daily()->at('14:00');
-        $schedule->command(CheckExpiredCampaigns::class)->daily()->at('19:00');
+        // The app runs in UTC; schedule on the clinic's wall clock.
+        $schedule->command(DeleteMealsData::class)->timezone('Europe/Madrid')->dailyAt('14:00');
+        $schedule->command(CheckExpiredCampaigns::class)->timezone('Europe/Madrid')->dailyAt('19:00');
     }
 
     /**

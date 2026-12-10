@@ -3,9 +3,10 @@
 namespace App\Filament\Resources\UserResource\Pages;
 
 use App\Filament\Resources\UserResource;
+use App\Services\DashboardService;
+use App\Support\UserTime;
 use Filament\Resources\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\Carbon;
 
 class ViewUserDiary extends Page
 {
@@ -22,7 +23,7 @@ class ViewUserDiary extends Page
         $this->record = static::getResource()::getModel()::findOrFail($record);
 
         abort_unless($this->record->canSeeDiary(auth()->user()), 403);
-        $this->selectedDate = request('date', now()->toDateString());
+        $this->selectedDate = UserTime::day(request('date'))->toDateString();
     }
 
     public function getTitle(): string|Htmlable
@@ -42,7 +43,7 @@ class ViewUserDiary extends Page
 
     public function getMealsProperty()
     {
-        $date = Carbon::parse($this->selectedDate);
+        $date = UserTime::day($this->selectedDate);
 
         return $this->record->meals()
             ->with('recipe')
@@ -66,29 +67,7 @@ class ViewUserDiary extends Page
 
     public function getPointsByColorProperty()
     {
-        $allMeals = $this->meals->flatten();
-        $mealsRecipe = $allMeals->filter(fn ($meal) => $meal->recipe_id);
-        $mealsFood = $allMeals->filter(fn ($meal) => ! $meal->recipe_id);
-
-        $pointsByColor = $mealsFood->groupBy('color')->map(function ($item, $key) {
-            return $item->sum('points');
-        });
-
-        $mealsRecipe->each(function ($meal) use ($pointsByColor) {
-            $recipe = $meal->recipe;
-            if ($recipe) {
-                if ($recipe->quantity > 0) {
-                    $quantityMultiplier = $meal->quantity / $recipe->quantity;
-                    $pointsByColor->put('blue', $pointsByColor->get('blue', 0) + $recipe->proteins * $quantityMultiplier);
-                    $pointsByColor->put('red', $pointsByColor->get('red', 0) + $recipe->fats * $quantityMultiplier);
-                    $pointsByColor->put('green', $pointsByColor->get('green', 0) + $recipe->sugars * $quantityMultiplier);
-                    $pointsByColor->put('yellow', $pointsByColor->get('yellow', 0) + $recipe->empty_points * $quantityMultiplier);
-                }
-                // Si quantity es 0, simplemente no sumamos nada (ya está en 0 por defecto)
-            }
-        });
-
-        return $pointsByColor;
+        return app(DashboardService::class)->calculatePointsByColor($this->meals->flatten());
     }
 
     public function formatPoints($points): string
@@ -131,58 +110,17 @@ class ViewUserDiary extends Page
 
     public function getWeeklyExtraPointsProperty()
     {
-        $selectedDate = Carbon::parse($this->selectedDate);
-
-        // Calcular el inicio de la semana basado en created_at
-        $weekStartDay = $this->record->created_at->clone()->addDay()->dayOfWeek;
-        $from = $selectedDate->clone()
-            ->startOfWeek($weekStartDay)
-            ->startOfDay();
-
-        // Obtener días sin contar de la semana
-        $noCountDayWeek = $this->record->noCountDays()
-            ->whereBetween('date', [$from->toDateString(), $from->clone()->addDays(6)->endOfDay()])
-            ->get();
-
-        // Obtener todas las comidas de la semana
-        $weeklyMeals = $this->record->meals()
-            ->whereBetween('consumed_at', [$from, $from->clone()->addDays(6)->endOfDay()])
-            ->get();
-
-        // Agrupar por día
-        $groupByDay = $weeklyMeals->groupBy(fn ($meal) => $meal->consumed_at->format('Y-m-d'));
-
-        // Calcular puntos extras semanales
-        $weeklyExtraPoints = $groupByDay->map(function ($dayMeals, $key) use ($noCountDayWeek) {
-            $day = Carbon::parse($key);
-
-            // Si es un día sin contar, todos los puntos son extras
-            if ($noCountDayWeek->contains(fn ($noCountDay) => $noCountDay->date->isSameDay($day))) {
-                return $dayMeals->sum('points');
-            }
-
-            // Si no es día sin contar, solo contar el exceso sobre el límite diario
-            $total = $dayMeals->sum('points');
-            $dailyPoints = $this->record->daily_points ?? 0;
-
-            if ($total > $dailyPoints) {
-                return $total - $dailyPoints;
-            }
-
-            return 0;
-        })->sum();
-
-        return $weeklyExtraPoints;
+        return app(DashboardService::class)->weeklyPointsExceeded($this->record, UserTime::day($this->selectedDate));
     }
 
     public function previousDay(): void
     {
-        $this->selectedDate = Carbon::parse($this->selectedDate)->subDay()->toDateString();
+        $this->selectedDate = UserTime::day($this->selectedDate)->subDay()->toDateString();
     }
 
     public function nextDay(): void
     {
-        $this->selectedDate = Carbon::parse($this->selectedDate)->addDay()->toDateString();
+        $this->selectedDate = UserTime::day($this->selectedDate)->addDay()->toDateString();
     }
 
     public function userWeeklyPoints(): int

@@ -34,7 +34,7 @@ class CheckExpiredCampaigns extends Command
             ->whereNotNull('campaign_id')
             ->where('is_actived', true)
             ->where('dietician_id', 1)
-            ->whereRaw('DATE_ADD(users.created_at, INTERVAL campaigns.free_days DAY) < NOW()')
+            ->whereRaw('DATE_ADD(users.created_at, INTERVAL campaigns.free_days DAY) < ?', [now()])
             ->join('campaigns', 'users.campaign_id', '=', 'campaigns.id')
             ->pluck('id');
 
