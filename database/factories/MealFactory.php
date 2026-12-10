@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Meal;
 use App\Models\User;
-use App\Models\Recipe;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class MealFactory extends Factory

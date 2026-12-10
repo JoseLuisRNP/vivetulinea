@@ -13,9 +13,7 @@ class DashboardService
      */
     public function getDashboardData(User $user, Carbon $day): array
     {
-        // Calculate the week range
-        $from = $day->clone()->startOfWeek($user->created_at->addDay()->dayOfWeek)->startOfDay();
-        $to = $from->clone()->addDays(6)->endOfDay();
+        [$from, $to] = $this->weekRange($user, $day);
 
         // Fetch everything in unified queries
         $weeklyMeals = $user->meals()
@@ -26,11 +24,11 @@ class DashboardService
         $noCountDays = $user->noCountDays()
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
             ->get()
-            ->keyBy(fn($d) => Carbon::parse($d->date)->format('Y-m-d'));
+            ->keyBy(fn ($d) => Carbon::parse($d->date)->format('Y-m-d'));
 
         // Current day data
         $dayString = $day->toDateString();
-        $meals = $weeklyMeals->filter(fn($meal) => $meal->consumed_at->toDateString() === $dayString);
+        $meals = $weeklyMeals->filter(fn ($meal) => $meal->consumed_at->toDateString() === $dayString);
         $noCountDay = $noCountDays->has($dayString);
 
         $pointsByColor = $this->calculatePointsByColor($meals);
@@ -63,15 +61,46 @@ class DashboardService
     }
 
     /**
-     * Calculate points grouped by color.
+     * The user's diet week containing the given day. Weeks start on the
+     * weekday after the user's registration day.
+     *
+     * @return array{0: Carbon, 1: Carbon}
      */
-    private function calculatePointsByColor(Collection $meals): Collection
+    public function weekRange(User $user, Carbon $day): array
+    {
+        $from = $day->clone()->startOfWeek($user->created_at->clone()->addDay()->dayOfWeek)->startOfDay();
+
+        return [$from, $from->clone()->addDays(6)->endOfDay()];
+    }
+
+    /**
+     * Points taken from the weekly reserve during the week containing the day.
+     */
+    public function weeklyPointsExceeded(User $user, Carbon $day): float
+    {
+        [$from, $to] = $this->weekRange($user, $day);
+
+        $weeklyMeals = $user->meals()->whereBetween('consumed_at', [$from, $to])->get();
+        $noCountDays = $user->noCountDays()
+            ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
+            ->get()
+            ->keyBy(fn ($d) => Carbon::parse($d->date)->format('Y-m-d'));
+
+        return $this->calculateWeeklyPointsExceeded($weeklyMeals, $noCountDays, $user->daily_points);
+    }
+
+    /**
+     * Calculate points grouped by color. Recipe meals split their points by
+     * the recipe's macro breakdown.
+     */
+    public function calculatePointsByColor(Collection $meals): Collection
     {
         $pointsByColor = collect(['blue' => 0, 'green' => 0, 'red' => 0, 'yellow' => 0]);
 
         foreach ($meals as $meal) {
             if ($meal->recipe_id) {
-                if ($recipe = $meal->recipe) {
+                $recipe = $meal->recipe;
+                if ($recipe && $recipe->quantity > 0) {
                     $multiplier = $meal->quantity / $recipe->quantity;
                     $pointsByColor['blue'] += $recipe->proteins * $multiplier;
                     $pointsByColor['green'] += $recipe->sugars * $multiplier;
@@ -91,12 +120,13 @@ class DashboardService
      */
     private function calculateWeeklyPointsExceeded(Collection $weeklyMeals, Collection $noCountDays, $dailyPointsLimit): float
     {
-        return $weeklyMeals->groupBy(fn($m) => $m->consumed_at->toDateString())
+        return $weeklyMeals->groupBy(fn ($m) => $m->consumed_at->toDateString())
             ->map(function ($dayMeals, $date) use ($noCountDays, $dailyPointsLimit) {
                 if ($noCountDays->has($date)) {
                     return $dayMeals->sum('points');
                 }
                 $dayTotal = $dayMeals->sum('points');
+
                 return max(0, $dayTotal - $dailyPointsLimit);
             })->sum();
     }
@@ -106,7 +136,7 @@ class DashboardService
      */
     private function format_number($num, $allowNegative = false)
     {
-        if ($num < 0 && !$allowNegative) {
+        if ($num < 0 && ! $allowNegative) {
             return 0;
         }
         if ($num == intval($num)) {

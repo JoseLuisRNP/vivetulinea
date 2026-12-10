@@ -14,7 +14,9 @@ class User extends Authenticatable implements FilamentUser
     use HasApiTokens, HasFactory, Notifiable;
 
     const DEFAULTS_PROTEINS = 1.2;
+
     const DEFAULTS_FATS = 0.8;
+
     const DEFAULTS_SUGARS = 2.5;
 
     protected $guarded = [];
@@ -138,5 +140,4 @@ class User extends Authenticatable implements FilamentUser
 
         return false;
     }
-
 }

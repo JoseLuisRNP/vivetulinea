@@ -11,12 +11,12 @@ class Weight extends Model
         'user_id',
         'value',
         'notes',
-        'date'
+        'date',
     ];
 
     protected $casts = [
         'date' => 'date',
-        'value' => 'decimal:2'
+        'value' => 'decimal:2',
     ];
 
     public function user(): BelongsTo

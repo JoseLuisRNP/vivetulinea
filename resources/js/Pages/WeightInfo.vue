@@ -6,35 +6,37 @@
   import { Head, Link, router } from '@inertiajs/vue3';
   import SvgIcon from '@/Components/SvgIcon.vue';
 
+  type WeightPoint = {
+    date: string;
+    value: number;
+    index: number;
+    id: number;
+  };
+
   const props = defineProps<{
-    weights: {
-      date: string;
-      value: number;
-      index: number;
-      id: number;
-    }[];
+    weights: WeightPoint[];
     targetWeight: number;
     selectedRange: string;
   }>();
 
-  const x = (d) => d.index;
-  const y = (d) => d.value;
+  const x = (d: WeightPoint) => d.index;
+  const y = (d: WeightPoint) => d.value;
 
-  const targetX = (d) => d.index;
+  const targetX = (d: WeightPoint) => d.index;
   const targetY = () => props.targetWeight;
 
   const triggers = {
-    [Scatter.selectors.point]: (d) => `Fecha: ${d.date}<br/>Peso: ${d.value} kg`,
+    [Scatter.selectors.point]: (d: WeightPoint) => `Fecha: ${d.date}<br/>Peso: ${d.value} kg`,
   };
 
   const currentWeight = computed(() => props.weights[props.weights.length - 1]);
 
   const yDomain = computed(() => {
     if (props.weights.length === 0) return [40, 120];
-    const minWeight = Math.min(...props.weights.map(w => w.value), props.targetWeight);
-    const maxWeight = Math.max(...props.weights.map(w => w.value), props.targetWeight);
+    const minWeight = Math.min(...props.weights.map((w) => w.value), props.targetWeight);
+    const maxWeight = Math.max(...props.weights.map((w) => w.value), props.targetWeight);
 
-    if(!minWeight || !maxWeight) return [50, 110];
+    if (!minWeight || !maxWeight) return [50, 110];
     return [minWeight - 2, maxWeight + 2];
   });
 
@@ -60,10 +62,14 @@
 
   const handleRangeChange = (event: Event) => {
     const target = event.target as HTMLSelectElement;
-    router.get(route('weights.show'), { range: target.value }, {
-      preserveState: true,
-      preserveScroll: true,
-    });
+    router.get(
+      route('weights.show'),
+      { range: target.value },
+      {
+        preserveState: true,
+        preserveScroll: true,
+      }
+    );
   };
 </script>
 
@@ -72,43 +78,36 @@
     <Head title="Tu progreso" />
     <NavBar />
     <div class="flex items-center justify-between">
-        <div v-if="currentWeight" class="mx-auto max-w-2xl text-center">
-      <h2 class="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-        {{ currentWeight.value }} <span class="text-sm">kg</span>
-      </h2>
-      <p class="text-sm font-semibold leading-7 text-primary">
-        {{ currentWeight.date }}
-      </p>
-    </div>
-    <div v-else class="mx-auto max-w-2xl text-center">
-      <h2 class="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Sin datos</h2>
-      <p class="text-sm font-semibold leading-7 text-primary">Registra tu peso</p>
+      <div v-if="currentWeight" class="mx-auto max-w-2xl text-center">
+        <h2 class="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+          {{ currentWeight.value }} <span class="text-sm">kg</span>
+        </h2>
+        <p class="text-sm font-semibold leading-7 text-primary">
+          {{ currentWeight.date }}
+        </p>
+      </div>
+      <div v-else class="mx-auto max-w-2xl text-center">
+        <h2 class="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Sin datos</h2>
+        <p class="text-sm font-semibold leading-7 text-primary">Registra tu peso</p>
+      </div>
+
+      <div v-if="targetWeight" class="mx-auto max-w-2xl text-center">
+        <h2 class="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+          {{ targetWeight }} <span class="text-sm">kg</span>
+        </h2>
+        <p class="text-sm font-semibold leading-7 text-secondary">Peso objetivo</p>
+      </div>
+
+      <div class="flex justify-end px-4 mb-4 self-end">
+        <select class="select" :value="selectedRange" @change="handleRangeChange">
+          <option value="1month">Último mes</option>
+          <option value="3months">Últimos 3 meses</option>
+          <option value="6months">Últimos 6 meses</option>
+          <option value="1year">Último año</option>
+        </select>
+      </div>
     </div>
 
-    <div v-if="targetWeight" class="mx-auto max-w-2xl text-center">
-      <h2 class="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-        {{ targetWeight }} <span class="text-sm">kg</span>
-      </h2>
-      <p class="text-sm font-semibold leading-7 text-secondary">
-        Peso objetivo
-      </p>
-    </div>
-
-    <div class="flex justify-end px-4 mb-4 self-end">
-      <select 
-        class="select" 
-        :value="selectedRange"
-        @change="handleRangeChange"
-      >
-        <option value="1month">Último mes</option>
-        <option value="3months">Últimos 3 meses</option>
-        <option value="6months">Últimos 6 meses</option>
-        <option value="1year">Último año</option>
-      </select>
-    </div>
-    </div>
-   
-    
     <VisXYContainer :data="weights" :prevent-empty-domain="true" :y-domain="yDomain">
       <VisAxis type="y" />
       <VisLine color="#c11387" :line-width="3" :x="x" :y="y" />
@@ -125,12 +124,12 @@
               <th>Fecha</th>
               <th>Peso</th>
               <th>
-                <div class="flex justify-end" v-if="weights.length > 0">
-                    <Link :href="route('weight.show')" class="btn btn-primary btn-sm">
+                <div v-if="weights.length > 0" class="flex justify-end">
+                  <Link :href="route('weight.show')" class="btn btn-primary btn-sm">
                     Añadir peso
-                    </Link>
+                  </Link>
                 </div>
-               </th>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -145,7 +144,7 @@
                 </div>
               </td>
             </tr>
-            <tr v-else v-for="weight in weights" :key="weight.id">
+            <tr v-for="weight in weights" v-else :key="weight.id">
               <td>{{ weight.date }}</td>
               <td>{{ weight.value }} kg</td>
               <td>
@@ -156,10 +155,7 @@
                   >
                     <SvgIcon name="edit-pencil" class="w-4 h-4" />
                   </Link>
-                  <button
-                    @click="openDeleteModal(weight.id)"
-                    class="btn btn-sm btn-error"
-                  >
+                  <button class="btn btn-sm btn-error" @click="openDeleteModal(weight.id)">
                     <SvgIcon name="trash" class="w-4 h-4" />
                   </button>
                 </div>
@@ -171,10 +167,13 @@
     </div>
 
     <!-- Modal de confirmación -->
-    <dialog :class="{'modal': true, 'modal-open': showDeleteModal}">
+    <dialog :class="{ modal: true, 'modal-open': showDeleteModal }">
       <div class="modal-box">
         <h3 class="font-bold text-lg">Confirmar eliminación</h3>
-        <p class="py-4">¿Estás seguro de que quieres eliminar este registro de peso? Esta acción no se puede deshacer.</p>
+        <p class="py-4">
+          ¿Estás seguro de que quieres eliminar este registro de peso? Esta acción no se puede
+          deshacer.
+        </p>
         <div class="modal-action">
           <button class="btn" @click="closeDeleteModal">Cancelar</button>
           <button class="btn btn-error" @click="confirmDelete">Eliminar</button>

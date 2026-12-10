@@ -2,10 +2,9 @@
 
 namespace App\Policies;
 
-use App\Models\User;
 use App\Models\Campaign;
+use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Auth\Access\Response;
 
 class CampaignCompletePolicy
 {
@@ -66,4 +65,4 @@ class CampaignCompletePolicy
     {
         return $user->isAdmin();
     }
-} 
+}

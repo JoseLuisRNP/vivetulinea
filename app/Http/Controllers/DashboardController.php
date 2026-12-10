@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Food;
-use App\Models\Guideline;
 use App\Services\DashboardService;
 use App\Support\UserTime;
 use Illuminate\Support\Facades\Cache;
@@ -34,10 +33,10 @@ class DashboardController extends Controller
                 ->withExists([
                     'favoritedByUsers as is_favorite' => function ($query) use ($user) {
                         $query->where('users.id', $user->id);
-                    }
+                    },
                 ])
                 ->orderByDesc('is_favorite')
-                ->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 0 END DESC", ["$search%"])
+                ->orderByRaw('CASE WHEN name LIKE ? THEN 1 ELSE 0 END DESC', ["$search%"])
                 ->limit(50)
                 ->get();
         }

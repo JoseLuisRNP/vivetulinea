@@ -8,9 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Meal extends Model
 {
-    use HasFactory, ClearsDashboardCache;
+    use ClearsDashboardCache, HasFactory;
 
     protected $guarded = [];
+
     protected $casts = [
         'consumed_at' => 'datetime',
     ];

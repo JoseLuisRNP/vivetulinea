@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Guideline extends Model
 {
-    use HasFactory, ClearsDashboardCache;
+    use ClearsDashboardCache, HasFactory;
 
     protected $guarded = [];
 

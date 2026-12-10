@@ -5,17 +5,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+  import { computed } from 'vue';
 
-const props = withDefaults(defineProps<{
-  name: string;
-  prefix?: string;
-  className?: string;
-}>(), {
-  prefix: 'icon',
-  className: 'w-6 h-6'
-});
+  const props = withDefaults(
+    defineProps<{
+      name: string;
+      prefix?: string;
+      className?: string;
+    }>(),
+    {
+      prefix: 'icon',
+      className: 'w-6 h-6',
+    }
+  );
 
-const symbolId = computed(() => `#${props.prefix}-${props.name}`);
+  const symbolId = computed(() => `#${props.prefix}-${props.name}`);
 </script>
-

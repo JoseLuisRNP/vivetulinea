@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 
 class ResetUserPasswordsToEmail extends Command
 {
@@ -34,11 +33,12 @@ class ResetUserPasswordsToEmail extends Command
 
         if ($count === 0) {
             $this->info('No users found to reset.');
+
             return;
         }
 
         $this->withProgressBar($users, function ($user) {
-            // Setting the plain email string. 
+            // Setting the plain email string.
             // The 'password' => 'hashed' cast in User model will handle the hashing automatically.
             $user->password = $user->email;
             $user->save();
@@ -48,4 +48,3 @@ class ResetUserPasswordsToEmail extends Command
         $this->info("Command completed. {$count} passwords were reset.");
     }
 }
-

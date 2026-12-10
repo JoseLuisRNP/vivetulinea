@@ -31,6 +31,7 @@ class RecipeFood extends Model
         }
 
         $result = ($this->quantity * $this->food->points) / $this->food->quantity;
+
         return max(round($result * 2) / 2, 0);
     }
 }

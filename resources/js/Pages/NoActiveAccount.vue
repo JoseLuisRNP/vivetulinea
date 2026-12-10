@@ -3,9 +3,8 @@
   import SvgIcon from '@/Components/SvgIcon.vue';
 
   const props = defineProps<{
-    isCampaignUser: boolean
+    isCampaignUser: boolean;
   }>();
-  
 </script>
 <template>
   <NavBar />
@@ -19,9 +18,8 @@
         >Tu cuenta está desactivada contacta con tu monitora</span
       >
       <span v-else class="mt-2 block text-sm font-semibold text-gray-900"
-        >Tu cuenta está desactivada contacta en <a
-          class="text-primary hover:text-primary-focus"
-          href="mailto:info@vivetulinea.es"
+        >Tu cuenta está desactivada contacta en
+        <a class="text-primary hover:text-primary-focus" href="mailto:info@vivetulinea.es"
           >info@vivetulinea.es</a
         ></span
       >

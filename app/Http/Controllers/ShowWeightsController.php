@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\UserTime;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Carbon\Carbon;
 
 class ShowWeightsController extends Controller
 {
-    public function show(Request $request) 
+    public function show(Request $request)
     {
         $range = $request->input('range', '3months');
         $query = auth()->user()->weights();
@@ -16,16 +16,16 @@ class ShowWeightsController extends Controller
         // Apply date range filter
         switch ($range) {
             case '1month':
-                $query->where('date', '>=', Carbon::now()->subMonth());
+                $query->where('date', '>=', UserTime::today()->subMonth());
                 break;
             case '3months':
-                $query->where('date', '>=', Carbon::now()->subMonths(3));
+                $query->where('date', '>=', UserTime::today()->subMonths(3));
                 break;
             case '6months':
-                $query->where('date', '>=', Carbon::now()->subMonths(6));
+                $query->where('date', '>=', UserTime::today()->subMonths(6));
                 break;
             case '1year':
-                $query->where('date', '>=', Carbon::now()->subYear());
+                $query->where('date', '>=', UserTime::today()->subYear());
                 break;
         }
 
@@ -34,7 +34,7 @@ class ShowWeightsController extends Controller
             return [
                 'id' => $weight->id,
                 'index' => $index + 1,
-                'value' => (float)$weight->value,
+                'value' => (float) $weight->value,
                 'date' => $weight->date->format('d/m/Y'),
             ];
         });

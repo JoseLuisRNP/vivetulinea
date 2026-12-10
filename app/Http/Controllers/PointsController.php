@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Food;
 use App\Models\Guideline;
-use App\Models\Recipe;
 use App\Support\UserTime;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -14,7 +13,7 @@ class PointsController extends Controller
     public function show($food = null)
     {
         if ($food) {
-            $food = \request('recipe') ? Recipe::find($food) : Food::find($food);
+            $food = \request('recipe') ? auth()->user()->recipes()->find($food) : Food::find($food);
         }
 
         return Inertia::render('Points', [
@@ -31,6 +30,7 @@ class PointsController extends Controller
             'color' => Rule::in(['yellow', 'blue', 'green', 'red', 'black']),
             'time_of_day' => Rule::in(['Desayuno', 'Media mañana', 'Almuerzo', 'Merienda', 'Cena']),
             'consumed_at' => 'required|date',
+            'recipe_id' => ['nullable', Rule::exists('recipes', 'id')->where('user_id', auth()->id())],
         ]);
 
         auth()->user()->meals()->create([
@@ -81,6 +81,8 @@ class PointsController extends Controller
 
     public function storeGuideline(Guideline $guideline)
     {
+        $this->authorize('update', $guideline);
+
         $this->validate(\request(), [
             'water' => 'required|numeric',
             'fruit' => 'required|numeric',
@@ -111,14 +113,14 @@ class PointsController extends Controller
                         ->orWhere('special_no_count', true)
                         ->orWhere('oil_no_count', true);
                 })
-                ->when($search, fn($q) => $q->where(function ($q) use ($search) {
+                ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
                     $q->where('name', 'like', "$search%")->orWhere('name', 'like', "%$search%");
                 }))
-                ->when($color, fn($q) => $q->where('color', $color))
+                ->when($color, fn ($q) => $q->where('color', $color))
                 ->withExists([
                     'favoritedByUsers as is_favorite' => function ($query) use ($user) {
                         $query->where('users.id', $user->id);
-                    }
+                    },
                 ])
                 ->orderByDesc('is_favorite')
                 ->orderBy('name')

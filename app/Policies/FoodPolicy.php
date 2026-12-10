@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\Food;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class FoodPolicy
 {
@@ -29,13 +28,18 @@ class FoodPolicy
      */
     public function create(User $user): bool
     {
-        return  $user->isAdmin();
+        return $user->isAdmin();
     }
 
     /**
      * Determine whether the user can update the model.
      */
     public function update(User $user, Food $food): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function deleteAny(User $user): bool
     {
         return $user->isAdmin();
     }

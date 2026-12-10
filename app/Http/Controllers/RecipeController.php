@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Food;
 use App\Models\Recipe;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class RecipeController extends Controller
@@ -14,11 +15,11 @@ class RecipeController extends Controller
 
         $foods = auth()->user()->recipes()
             ->with(['foods.food:name,id,color,points,quantity', 'foods.userFood'])
-            ->when($search, fn($q) => $q->where(function ($q) use ($search) {
+            ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
                 $q->where('name', 'like', "$search%")
-                  ->orWhere('name', 'like', "%$search%");
+                    ->orWhere('name', 'like', "%$search%");
             }))
-            ->when(!$search, fn($q) => $q->orderBy('name'))
+            ->when(! $search, fn ($q) => $q->orderBy('name'))
             ->paginate(10);
 
         return Inertia::render('Recipes', ['foods' => $foods]);
@@ -38,17 +39,19 @@ class RecipeController extends Controller
                 ->get()
                 ->map(function ($food) {
                     $food->isUserFood = false;
+
                     return $food;
                 });
 
             $userFoods = auth()->user()->userFoods()
                 ->where(function ($q) use ($search) {
                     $q->where('name', 'like', "$search%")
-                      ->orWhere('name', 'like', "%$search%");
+                        ->orWhere('name', 'like', "%$search%");
                 })
                 ->get()
                 ->map(function ($food) {
                     $food->isUserFood = true;
+
                     return $food;
                 });
 
@@ -57,7 +60,7 @@ class RecipeController extends Controller
 
         return Inertia::render('CreateRecipe', [
             'resultSearch' => $resultSearch,
-            'recipe' => $recipe ?? null
+            'recipe' => $recipe ?? null,
         ]);
     }
 
@@ -65,7 +68,7 @@ class RecipeController extends Controller
     {
 
         $validated = $this->validate(\request(), [
-            'id' => 'nullable|exists:recipes,id',
+            'id' => ['nullable', Rule::exists('recipes', 'id')->where('user_id', auth()->id())],
             'name' => 'required|string',
             'ration' => 'required|numeric',
             'proteins' => 'required|numeric',
@@ -75,11 +78,10 @@ class RecipeController extends Controller
             'points' => 'required|numeric',
             'foods' => 'required|array',
             'foods.*.food_id' => 'nullable|exists:food,id',
-            'foods.*.user_food_id' => 'nullable|exists:user_foods,id',
+            'foods.*.user_food_id' => ['nullable', Rule::exists('user_foods', 'id')->where('user_id', auth()->id())],
             'foods.*.quantity' => 'required|numeric|min:0.01',
             'foods.*.unit' => 'required|string',
         ]);
-
 
         $recipe = auth()->user()->recipes()->updateOrCreate(
             ['id' => $validated['id'] ?? null],
@@ -91,7 +93,7 @@ class RecipeController extends Controller
                 'fats' => $validated['fats'],
                 'empty_points' => $validated['empty_points'],
                 'points' => $validated['points'],
-                'unit' => 'ración' // solo raciones o incluir gramos también?
+                'unit' => 'ración', // solo raciones o incluir gramos también?
             ]
         );
 
@@ -104,8 +106,11 @@ class RecipeController extends Controller
 
     public function delete(Recipe $recipe)
     {
+        $this->authorize('delete', $recipe);
+
         $recipe->meals()->delete();
         $recipe->delete();
+
         return redirect()->route('recipes.index')->with('success', 'Receta eliminada correctamente');
     }
 }

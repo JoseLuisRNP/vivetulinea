@@ -57,10 +57,7 @@
     <details ref="detailsRef" class="dropdown w-full">
       <summary class="select select-bordered w-full cursor-pointer">
         <div class="flex items-center gap-2">
-          <div
-            v-if="selectedColor"
-            :class="['w-3 h-3 rounded-full', selectedColorClass]"
-          ></div>
+          <div v-if="selectedColor" :class="['w-3 h-3 rounded-full', selectedColorClass]"></div>
           {{ selectedLabel }}
         </div>
       </summary>
@@ -75,10 +72,7 @@
             Todos
           </button>
         </li>
-        <li
-          v-for="color in colors"
-          :key="color.value"
-        >
+        <li v-for="color in colors" :key="color.value">
           <button
             type="button"
             class="flex items-center gap-2"
@@ -93,4 +87,3 @@
     </details>
   </div>
 </template>
-

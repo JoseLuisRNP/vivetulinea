@@ -2,31 +2,27 @@
 
 namespace App\Filament\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ColorColumn;
-use Filament\Actions\EditAction;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use App\Filament\Resources\FoodResource\Pages\ListFood;
 use App\Filament\Resources\FoodResource\Pages\CreateFood;
 use App\Filament\Resources\FoodResource\Pages\EditFood;
-use App\Filament\Resources\FoodResource\Pages;
-use App\Filament\Resources\FoodResource\RelationManagers;
+use App\Filament\Resources\FoodResource\Pages\ListFood;
 use App\Models\Food;
-use Filament\Forms\Components\Checkbox;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\ColorColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class FoodResource extends Resource
 {
     protected static ?string $model = Food::class;
 
-    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function form(Schema $schema): Schema
     {
@@ -59,7 +55,7 @@ class FoodResource extends Resource
                         'blue' => 'Azul',
                         'red' => 'Rojo',
                         'yellow' => 'Amarillo',
-                        'black' => 'Negro'
+                        'black' => 'Negro',
                     ]),
                 Toggle::make('no_count')->label('Alimento día de no contar'),
                 Toggle::make('special_no_count')->label('Alimento max 3 del día de no contar (rosa)'),
@@ -75,7 +71,7 @@ class FoodResource extends Resource
                 TextColumn::make('points')->alignCenter()->label('Puntos'),
                 TextColumn::make('quantity')->alignCenter()->label('Cantidad en gramos'),
                 TextColumn::make('unit')->alignCenter()->label('Unidad'),
-                ColorColumn::make('color')->alignCenter()
+                ColorColumn::make('color')->alignCenter(),
             ])
             ->filters([
                 //

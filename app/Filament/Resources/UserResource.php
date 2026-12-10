@@ -2,30 +2,25 @@
 
 namespace App\Filament\Resources;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Checkbox;
-use Filament\Forms\Components\DatePicker;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Filters\Filter;
-use Filament\Actions\EditAction;
+use App\Filament\Resources\UserResource\Pages\CreateUser;
+use App\Filament\Resources\UserResource\Pages\EditUser;
+use App\Filament\Resources\UserResource\Pages\ListUsers;
+use App\Filament\Resources\UserResource\Pages\ViewUserDiary;
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
-use App\Filament\Resources\UserResource\Pages\ListUsers;
-use App\Filament\Resources\UserResource\Pages\CreateUser;
-use App\Filament\Resources\UserResource\Pages\EditUser;
-use App\Filament\Resources\UserResource\Pages\ViewUserDiary;
-use App\Filament\Resources\UserResource\Pages;
-use App\Filament\Resources\UserResource\RelationManagers;
-use App\Models\User;
-use Filament\Forms;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
@@ -67,10 +62,10 @@ class UserResource extends Resource
                 TextColumn::make('dietician.name')->label('Dietista'),
                 IconColumn::make('is_actived')
                     ->label('Activo')
-                    ->icon(fn(string $state): string => match ($state) {
+                    ->icon(fn (string $state): string => match ($state) {
                         '1' => 'heroicon-o-check-circle',
                         '0' => 'heroicon-m-x-mark',
-                    })
+                    }),
             ])
             ->filters([
                 Filter::make('Solo mis socias')->query(function (Builder $query) {
@@ -78,6 +73,7 @@ class UserResource extends Resource
                     if (in_array(auth()->id(), $partners)) {
                         return $query->whereIn('dietician_id', $partners);
                     }
+
                     return $query->where('dietician_id', auth()->id());
                 })->toggle()->label('Solo mis socias'),
             ])
@@ -85,8 +81,8 @@ class UserResource extends Resource
                 EditAction::make(),
                 Action::make('Ver diario')
                     ->icon('heroicon-o-calendar-days')
-                    ->url(fn(User $record): string => static::getUrl('diary', ['record' => $record]))
-                    ->visible(fn(User $record): bool => $record->canSeeDiary(auth()->user())),
+                    ->url(fn (User $record): string => static::getUrl('diary', ['record' => $record]))
+                    ->visible(fn (User $record): bool => $record->canSeeDiary(auth()->user())),
                 Action::make('Cambiar password')
                     ->icon('heroicon-o-key')
                     ->requiresConfirmation()
@@ -96,11 +92,12 @@ class UserResource extends Resource
                             'password' => Hash::make($data['password']),
                         ]);
                     })
-                    ->visible(fn(User $user): bool => $user->canSeeDiary(auth()->user()) || $user->id === auth()->id()),
+                    ->visible(fn (User $user): bool => $user->canSeeDiary(auth()->user()) || $user->id === auth()->id()),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    // Check the delete policy on every selected user, not just deleteAny.
+                    DeleteBulkAction::make()->authorizeIndividualRecords(),
                 ]),
             ]);
     }
@@ -128,9 +125,9 @@ class UserResource extends Resource
     }
 
     //    public static function getEloquentQuery(): Builder
-//    {
-//        return parent::getEloquentQuery()->when(auth()->user()->isDietician(), function (Builder $query) {
-//            $query->where('dietician_id', auth()->id());
-//        });
-//    }
+    //    {
+    //        return parent::getEloquentQuery()->when(auth()->user()->isDietician(), function (Builder $query) {
+    //            $query->where('dietician_id', auth()->id());
+    //        });
+    //    }
 }

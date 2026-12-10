@@ -2,14 +2,15 @@
 
 namespace App\Filament\Widgets;
 
-use DB;
 use App\Models\User;
-use Carbon\Carbon;
+use App\Support\UserTime;
+use DB;
 use Filament\Widgets\ChartWidget;
 
 class ActiveUsersCurrentMonth extends ChartWidget
 {
     protected ?string $heading = 'Usuarios activos mes actual';
+
     protected ?string $pollingInterval = null;
 
     protected function getData(): array
@@ -18,14 +19,15 @@ class ActiveUsersCurrentMonth extends ChartWidget
             ->when(auth()->user()->isDietician(), fn ($q) => $q->where('dietician_id', auth()->id()))
             ->with('dietician')
             ->whereRole('member')
-            ->whereMonth('actived_at', Carbon::now()->month)
+            ->whereYear('actived_at', UserTime::now()->year)
+            ->whereMonth('actived_at', UserTime::now()->month)
             ->groupBy('dietician_id')
             ->get([
                 'dietician_id',
-                DB::raw('COUNT(*) as total_users')
+                DB::raw('COUNT(*) as total_users'),
             ])->map(fn ($d) => [
                 'dietician' => $d->dietician->name,
-                'total_users' => $d->total_users
+                'total_users' => $d->total_users,
             ]);
 
         return [
@@ -46,12 +48,13 @@ class ActiveUsersCurrentMonth extends ChartWidget
         return 'bar';
     }
 
-    private function generateColorFromName($name) {
+    private function generateColorFromName($name)
+    {
         // Use a hash function to convert the string into a numeric value
         $hash = crc32($name);
 
         // Convert the numeric value to a hex color
-        $color = '#' . substr(dechex($hash), 0, 6);
+        $color = '#'.substr(dechex($hash), 0, 6);
 
         return $color;
     }

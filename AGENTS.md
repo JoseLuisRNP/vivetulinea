@@ -23,7 +23,7 @@ A change is done when these are green (CI runs the same on every PR):
 
 - `sail composer test`: PHPUnit on the MySQL `testing` database, never SQLite, because the app uses MySQL-only SQL.
 - `sail composer lint`: Pint.
-- `sail npm run lint:check`, `sail npm run format:check`, `sail npx vue-tsc --noEmit`, `sail npm run build`.
+- `sail npm run lint:check`, `sail npm run format:check`, `sail npm run typecheck`, `sail npm run build`.
 
 ## Gotchas
 
@@ -35,7 +35,7 @@ A change is done when these are green (CI runs the same on every PR):
 - **Spanish values are data:** `meals.time_of_day` ∈ `Desayuno, Media mañana, Almuerzo, Merienda, Cena` (validated, duplicated in `resources/js/data.ts`). Column typos `is_actived`/`actived_at` are real; keep them.
 - **Authorization:** every user-owned resource goes through its Policy (`$this->authorize(...)`), as `UserFoodPolicy` does. Route-model binding alone lets anyone reach anyone's record.
 - **Deploy runs migrations on production** (`php artisan migrate --force`); migrations must be safe on live data.
-- **Scheduler:** `app:delete-meals-data` hard-deletes meals older than 3 months daily at 14:00; `app:check-expired-campaigns-users` deactivates expired campaign users at 19:00.
+- **Scheduler** (Madrid time): `app:delete-meals-data` hard-deletes meals older than 3 months daily at 14:00; `app:check-expired-campaigns-users` deactivates expired campaign users at 19:00.
 
 ## Git
 

@@ -16,7 +16,7 @@ class CalculatorController extends Controller
 
         $dayActive = \request('dayActive');
 
-        return Inertia::render('Calculator' , [
+        return Inertia::render('Calculator', [
             'backTo' => $backTo,
             'dayActive' => $dayActive,
         ]);

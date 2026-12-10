@@ -2,11 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Campaign;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 class CheckExpiredCampaigns extends Command
 {
@@ -37,14 +34,14 @@ class CheckExpiredCampaigns extends Command
             ->whereNotNull('campaign_id')
             ->where('is_actived', true)
             ->where('dietician_id', 1)
-            ->whereRaw('DATE_ADD(users.created_at, INTERVAL campaigns.free_days DAY) < NOW()')
+            ->whereRaw('DATE_ADD(users.created_at, INTERVAL campaigns.free_days DAY) < ?', [now()])
             ->join('campaigns', 'users.campaign_id', '=', 'campaigns.id')
             ->pluck('id');
 
         // Luego actualizamos esos usuarios
         $deactivatedCount = User::whereIn('id', $expiredUserIds)
             ->update([
-                'is_actived' => false
+                'is_actived' => false,
             ]);
 
         $this->info("Command completed. {$deactivatedCount} users were deactivated.");

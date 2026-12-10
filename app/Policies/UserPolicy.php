@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class UserPolicy
 {
@@ -37,6 +36,15 @@ class UserPolicy
     public function update(User $user, User $model): bool
     {
         return $user->isAdmin() || $model->canSeeDiary($user) || $user->id === $model->id;
+    }
+
+    /**
+     * Bulk delete is offered to staff; each selected user is then checked
+     * against delete().
+     */
+    public function deleteAny(User $user): bool
+    {
+        return $user->isAdmin() || $user->isDietician();
     }
 
     /**

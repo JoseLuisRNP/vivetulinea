@@ -49,11 +49,11 @@ class FavoriteFoodTest extends TestCase
 
         $response->assertOk();
         $foods = $response->viewData('page')['props']['foods']['data'];
-        
+
         // First food should be the favorite
         $this->assertEquals($favoriteFood->id, $foods[0]['id']);
         $this->assertTrue($foods[0]['is_favorite']);
-        
+
         // Other foods should not be favorites
         $this->assertFalse($foods[1]['is_favorite']);
         $this->assertFalse($foods[2]['is_favorite']);
@@ -74,25 +74,25 @@ class FavoriteFoodTest extends TestCase
 
         $response->assertOk();
         $resultSearch = collect($response->viewData('page')['props']['resultSearch'])->toArray();
-        
+
         // Check that results exist
         $this->assertNotEmpty($resultSearch);
-        
+
         // Find favorite and normal foods in results
         $favoriteResult = collect($resultSearch)->firstWhere('id', $favoriteFood->id);
         $normalResult = collect($resultSearch)->firstWhere('id', $normalFood->id);
-        
+
         // Favorite food should be marked as favorite
         $this->assertNotNull($favoriteResult);
         $this->assertTrue($favoriteResult['is_favorite']);
-        
+
         // Normal food should not be favorite
         $this->assertNotNull($normalResult);
         $this->assertFalse($normalResult['is_favorite']);
-        
+
         // Favorite should appear before normal food in the list
-        $favoriteIndex = collect($resultSearch)->search(fn($item) => $item['id'] === $favoriteFood->id);
-        $normalIndex = collect($resultSearch)->search(fn($item) => $item['id'] === $normalFood->id);
+        $favoriteIndex = collect($resultSearch)->search(fn ($item) => $item['id'] === $favoriteFood->id);
+        $normalIndex = collect($resultSearch)->search(fn ($item) => $item['id'] === $normalFood->id);
         $this->assertLessThan($normalIndex, $favoriteIndex);
     }
 }

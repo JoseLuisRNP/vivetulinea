@@ -16,25 +16,35 @@
   import SvgIcon from '@/Components/SvgIcon.vue';
   import ziggyRoute from 'ziggy-js';
 
+  interface MealRecipe {
+    points: number;
+    proteins: number;
+    sugars: number;
+    fats: number;
+    empty_points: number;
+  }
+
   interface Meal {
     id: number;
     name: string;
     points: number;
     quantity: number;
+    color: string;
     consumed_at: string;
     oil_no_count: boolean;
     special_no_count: boolean;
+    recipe_id: number | null;
+    recipe: MealRecipe | null;
   }
 
   interface Meals {
     [key: string]: Meal[];
   }
 
-  interface Guideline {
+  type GuidelineCounter = 'water' | 'fruit' | 'vegetable' | 'sport';
+
+  interface Guideline extends Record<GuidelineCounter, number> {
     id: number;
-    water: string;
-    fruit: number;
-    vegetable: number;
   }
 
   const props = defineProps<{
@@ -48,7 +58,6 @@
     guideline: Guideline;
     day: string;
   }>();
-
 
   // Local calendar day being shown. It comes from the server so the header
   // and the data always match.
@@ -126,7 +135,7 @@
   watchDebounced(
     search,
     () => {
-      router.reload({ preserveState: true, only: ['resultSearch'], data: { q: search.value } });
+      router.reload({ only: ['resultSearch'], data: { q: search.value } });
     },
     { debounce: 500 }
   );
@@ -168,12 +177,15 @@
 
   const user = computed(() => page.props.auth.user);
 
-  const updateGuideline = (property) => {
-    props.guideline[property] += property === 'sport' ? 30 : 1;
-    router.post(ziggyRoute('guidelines.store', { id: props.guideline.id }), { ...props.guideline });
+  const updateGuideline = (property: GuidelineCounter) => {
+    const updated = {
+      ...props.guideline,
+      [property]: props.guideline[property] + (property === 'sport' ? 30 : 1),
+    };
+    router.post(ziggyRoute('guidelines.store', { id: props.guideline.id }), updated);
   };
 
-  const deleteMeal = (meal) => {
+  const deleteMeal = (meal: Meal) => {
     router.delete(ziggyRoute('points.destroy', { id: meal.id }));
   };
 
@@ -271,9 +283,9 @@
             </Link>
             <button
               v-if="result.is_favorite !== undefined"
-              @click.stop="handleToggleFavorite(result.id)"
               class="shrink-0 flex items-center justify-center w-5 h-5 hover:opacity-70 transition-opacity text-yellow-500 ml-2"
               type="button"
+              @click.stop="handleToggleFavorite(result.id)"
             >
               <SvgIcon :name="result.is_favorite ? 'star-filled' : 'star'" class="w-5 h-5" />
             </button>
@@ -305,10 +317,11 @@
         <div class="flex flex-col items-center w-1/3">
           <div class="relative text-4xl">
             <div
-v-if="weekPointsConsumedThisDay"
-class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center justify-center"
-            :class="!noCountDay ? 'bg-secondary-focus' : 'bg-primary-focus'">
-{{ weekPointsConsumedThisDay }}
+              v-if="weekPointsConsumedThisDay"
+              class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center justify-center"
+              :class="!noCountDay ? 'bg-secondary-focus' : 'bg-primary-focus'"
+            >
+              {{ weekPointsConsumedThisDay }}
             </div>
             {{ weekRemainingPoints }}
           </div>
@@ -320,7 +333,9 @@ class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center j
         <div
           class="flex items-center px-1 rounded-full"
           :class="
-            user.sugars <= pointsByColor['green'] ? 'bg-primary-content text-neutral' : 'bg-primary'
+            (user.sugars ?? 0) <= pointsByColor['green']
+              ? 'bg-primary-content text-neutral'
+              : 'bg-primary'
           "
         >
           <div class="w-2 h-2 bg-green-500 rounded-full mr-2" />
@@ -329,7 +344,7 @@ class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center j
         <div
           class="flex items-center px-1 rounded-full"
           :class="
-            user.proteins <= pointsByColor['blue']
+            (user.proteins ?? 0) <= pointsByColor['blue']
               ? 'bg-primary-content text-neutral'
               : 'bg-primary'
           "
@@ -340,7 +355,9 @@ class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center j
         <div
           class="flex items-center px-1 rounded-full"
           :class="
-            user.fats <= pointsByColor['red'] ? 'bg-primary-content text-neutral' : 'bg-primary'
+            (user.fats ?? 0) <= pointsByColor['red']
+              ? 'bg-primary-content text-neutral'
+              : 'bg-primary'
           "
         >
           <div class="w-2 h-2 bg-red-500 rounded-full mr-2" />
@@ -447,7 +464,13 @@ class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center j
               </div>
             </Link>
             <Link
-              :href="ziggyRoute('my-foods.index', { time: time || getCurrentTimeOfDay(), dayActive: dayActiveString, noCountDay })"
+              :href="
+                ziggyRoute('my-foods.index', {
+                  time: time || getCurrentTimeOfDay(),
+                  dayActive: dayActiveString,
+                  noCountDay,
+                })
+              "
               class="text-primary-content bg-primary rounded-full h-3 w-3 flex items-center justify-center p-3 z-10"
             >
               +
@@ -484,11 +507,9 @@ class="text-xs absolute -top-2 -right-4 rounded-full w-5 h-5 flex items-center j
                           meal.quantity === 1 ? 'ración' : 'raciones'
                         }}</span>
                       </div>
-                      <div v-if="meal.recipe_id" class="flex items-center">
+                      <div v-if="meal.recipe" class="flex items-center">
                         <span class="w-2 h-2 rounded-full bg-green-500 mr-2" />
-                        {{
-                          roundedPoints((meal.recipe.sugars * meal.points) / meal.recipe.points)
-                        }}
+                        {{ roundedPoints((meal.recipe.sugars * meal.points) / meal.recipe.points) }}
                         <span class="w-2 h-2 rounded-full bg-blue-500 mr-2 ml-2" />
                         {{
                           roundedPoints((meal.recipe.proteins * meal.points) / meal.recipe.points)
