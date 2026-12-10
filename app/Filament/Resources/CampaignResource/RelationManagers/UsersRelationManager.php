@@ -2,22 +2,19 @@
 
 namespace App\Filament\Resources\CampaignResource\RelationManagers;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Tables\Columns\TextColumn;
+use App\Models\User;
 use Filament\Actions\Action;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\BulkAction;
-use Filament\Forms;
+use Filament\Actions\BulkActionGroup;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Tables;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
-use App\Models\User;
-use Filament\Forms\Components\Select;
 use Illuminate\Support\Collection;
-use Filament\Tables\Filters\SelectFilter;
 
 // Action Cambiar dietician
 class UsersRelationManager extends RelationManager
@@ -44,7 +41,7 @@ class UsersRelationManager extends RelationManager
                     ->label('Fecha de registro')
                     ->date('d/m/Y'),
                 TextColumn::make('dietician.name')
-                    ->label('Dietista')
+                    ->label('Dietista'),
             ])
             ->filters([
                 SelectFilter::make('dietician_id')
@@ -55,17 +52,17 @@ class UsersRelationManager extends RelationManager
                     )
                     ->query(function (Builder $query, array $data): Builder {
                         // dd($data);
-                        if (!isset($data['value']) || $data['value'] === null || !$data['value']) {
+                        if (! isset($data['value']) || $data['value'] === null || ! $data['value']) {
                             return $query;
                         }
-                        
+
                         if ($data['value'] === 'sin_asignar') {
                             return $query->whereNull('dietician_id');
                         }
-                        
+
                         return $query->where('dietician_id', $data['value']);
                     })
-                    ->preload()
+                    ->preload(),
             ])
             ->headerActions([
             ])
@@ -78,14 +75,14 @@ class UsersRelationManager extends RelationManager
                             ->label('Dietista')
                             ->options(
                                 User::whereIn('role', ['dietician', 'admin'])->pluck('name', 'id')
-                                )
-                            ->required()
+                            )
+                            ->required(),
                     ])
                     ->action(function (User $record, array $data): void {
                         $record->update([
-                            'dietician_id' => $data['dietician_id']
+                            'dietician_id' => $data['dietician_id'],
                         ]);
-                    })
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -97,19 +94,18 @@ class UsersRelationManager extends RelationManager
                                 ->label('Dietista')
                                 ->options(
                                     User::whereIn('role', ['dietician', 'admin'])->pluck('name', 'id')
-                                    )
-                                ->required()
+                                )
+                                ->required(),
                         ])
 
                         ->action(function (Collection $records, array $data): void {
                             $records->each(function (User $record) use ($data): void {
                                 $record->update([
-                                    'dietician_id' => $data['dietician_id']
+                                    'dietician_id' => $data['dietician_id'],
                                 ]);
                             });
-                        })
+                        }),
                 ]),
             ]);
     }
 }
-

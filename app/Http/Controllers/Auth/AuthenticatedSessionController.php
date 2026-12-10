@@ -20,9 +20,10 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): Response
     {
-        if(Str::contains(url()->previous(), 'admin')) {
+        if (Str::contains(url()->previous(), 'admin')) {
             Session::put('redirect_to_admin', true);
         }
+
         return Inertia::render('Auth/Login', [
             'status' => session('status'),
         ]);
@@ -37,12 +38,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if(Session::get('redirect_to_admin')) {
+        if (Session::get('redirect_to_admin')) {
             Session::forget('redirect_to_admin');
+
             return Inertia::location(\route('filament.admin.pages.dashboard'));
         }
 
-        if(\auth()->user()->isMember()) {
+        if (\auth()->user()->isMember()) {
             \auth()->user()->update([
                 'password' => Hash::make(Str::random(10)),
             ]);

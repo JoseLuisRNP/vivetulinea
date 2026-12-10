@@ -2,11 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Campaign;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 class CheckExpiredCampaigns extends Command
 {
@@ -44,7 +41,7 @@ class CheckExpiredCampaigns extends Command
         // Luego actualizamos esos usuarios
         $deactivatedCount = User::whereIn('id', $expiredUserIds)
             ->update([
-                'is_actived' => false
+                'is_actived' => false,
             ]);
 
         $this->info("Command completed. {$deactivatedCount} users were deactivated.");

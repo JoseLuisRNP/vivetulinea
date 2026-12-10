@@ -12,11 +12,11 @@ class HandleActiveUsersMiddleware
     /**
      * Handle an incoming request.
      *
-     * @param Closure(Request):Response $next
+     * @param  Closure(Request):Response  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Route::currentRouteName() !== 'no-active' && \auth()->check() && auth()->user()->isMember() && !\auth()->user()->isActive()) {
+        if (Route::currentRouteName() !== 'no-active' && \auth()->check() && auth()->user()->isMember() && ! \auth()->user()->isActive()) {
             return redirect()->route('no-active');
         }
 

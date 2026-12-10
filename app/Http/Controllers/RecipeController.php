@@ -14,11 +14,11 @@ class RecipeController extends Controller
 
         $foods = auth()->user()->recipes()
             ->with(['foods.food:name,id,color,points,quantity', 'foods.userFood'])
-            ->when($search, fn($q) => $q->where(function ($q) use ($search) {
+            ->when($search, fn ($q) => $q->where(function ($q) use ($search) {
                 $q->where('name', 'like', "$search%")
-                  ->orWhere('name', 'like', "%$search%");
+                    ->orWhere('name', 'like', "%$search%");
             }))
-            ->when(!$search, fn($q) => $q->orderBy('name'))
+            ->when(! $search, fn ($q) => $q->orderBy('name'))
             ->paginate(10);
 
         return Inertia::render('Recipes', ['foods' => $foods]);
@@ -38,17 +38,19 @@ class RecipeController extends Controller
                 ->get()
                 ->map(function ($food) {
                     $food->isUserFood = false;
+
                     return $food;
                 });
 
             $userFoods = auth()->user()->userFoods()
                 ->where(function ($q) use ($search) {
                     $q->where('name', 'like', "$search%")
-                      ->orWhere('name', 'like', "%$search%");
+                        ->orWhere('name', 'like', "%$search%");
                 })
                 ->get()
                 ->map(function ($food) {
                     $food->isUserFood = true;
+
                     return $food;
                 });
 
@@ -57,7 +59,7 @@ class RecipeController extends Controller
 
         return Inertia::render('CreateRecipe', [
             'resultSearch' => $resultSearch,
-            'recipe' => $recipe ?? null
+            'recipe' => $recipe ?? null,
         ]);
     }
 
@@ -80,7 +82,6 @@ class RecipeController extends Controller
             'foods.*.unit' => 'required|string',
         ]);
 
-
         $recipe = auth()->user()->recipes()->updateOrCreate(
             ['id' => $validated['id'] ?? null],
             [
@@ -91,7 +92,7 @@ class RecipeController extends Controller
                 'fats' => $validated['fats'],
                 'empty_points' => $validated['empty_points'],
                 'points' => $validated['points'],
-                'unit' => 'ración' // solo raciones o incluir gramos también?
+                'unit' => 'ración', // solo raciones o incluir gramos también?
             ]
         );
 
@@ -106,6 +107,7 @@ class RecipeController extends Controller
     {
         $recipe->meals()->delete();
         $recipe->delete();
+
         return redirect()->route('recipes.index')->with('success', 'Receta eliminada correctamente');
     }
 }

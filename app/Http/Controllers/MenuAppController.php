@@ -15,12 +15,12 @@ class MenuAppController extends Controller
 
         $shouldShowToast = false;
 
-        if(auth()->user()->role === 'admin') { 
-            $shouldShowToast = $isSameDayOfRegister && (!$lastWeight || $lastWeight->date->toDateString() !== $today->toDateString());
+        if (auth()->user()->role === 'admin') {
+            $shouldShowToast = $isSameDayOfRegister && (! $lastWeight || $lastWeight->date->toDateString() !== $today->toDateString());
         }
-    
+
         return Inertia::render('ViewSelector', [
-            'shouldShowToast' => $shouldShowToast
+            'shouldShowToast' => $shouldShowToast,
         ]);
     }
 }

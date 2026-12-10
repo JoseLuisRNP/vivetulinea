@@ -22,7 +22,6 @@ return new class extends Migration
             $table->float('sugars');
             $table->float('fats');
 
-
             $table->timestamps();
         });
     }

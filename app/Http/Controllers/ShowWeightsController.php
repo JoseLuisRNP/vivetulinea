@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Carbon\Carbon;
 
 class ShowWeightsController extends Controller
 {
-    public function show(Request $request) 
+    public function show(Request $request)
     {
         $range = $request->input('range', '3months');
         $query = auth()->user()->weights();
@@ -34,7 +34,7 @@ class ShowWeightsController extends Controller
             return [
                 'id' => $weight->id,
                 'index' => $index + 1,
-                'value' => (float)$weight->value,
+                'value' => (float) $weight->value,
                 'date' => $weight->date->format('d/m/Y'),
             ];
         });
