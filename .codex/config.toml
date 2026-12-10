@@ -1,0 +1,5 @@
+# Project-scoped Codex config (loaded when the project is trusted).
+# Claude Code reads the same server from .mcp.json.
+[mcp_servers.laravel-boost]
+command = "vendor/bin/sail"
+args = ["artisan", "boost:mcp"]
